@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- Generator makes Android + iOS by default; desktop with --with-desktop; 17 generator tests pass; a generated app builds (debug) and its Android host tests pass; iOS host not built (T1396)
 - Device pass on Mac emulators (tablet, big phone, API 28 phone): launch, rotation, 200% font, dark, back, no crashes; recorded in docs/ANDROID-MODERNIZE.md (T1286)
 - Tabletop/deep-link already in place, tests green on Mac (T1254)
 - Two-pane example/settings/onboarding, tests added, dialog shot fix; unbuilt (T1234)

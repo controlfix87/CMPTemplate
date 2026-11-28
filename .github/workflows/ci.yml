@@ -25,8 +25,8 @@ jobs:
       - name: Verify generated projects build (with and without onboarding)
         run: |
           python3 scripts/new_project.py --name SmokeNotes --package org.example.smokenotes --destination "$RUNNER_TEMP/SmokeNotes"
-          (cd "$RUNNER_TEMP/SmokeNotes" && ./gradlew :androidApp:assembleDebug :desktopApp:compileKotlinDesktop)
-          python3 scripts/new_project.py --name BareNotes --package org.example.barenotes --destination "$RUNNER_TEMP/BareNotes" --without-onboarding
+          (cd "$RUNNER_TEMP/SmokeNotes" && ./gradlew :androidApp:assembleDebug)
+          python3 scripts/new_project.py --name BareNotes --package org.example.barenotes --destination "$RUNNER_TEMP/BareNotes" --without-onboarding --with-desktop
           (cd "$RUNNER_TEMP/BareNotes" && ./gradlew :androidApp:assembleDebug :desktopApp:compileKotlinDesktop)
       - name: Screenshots (Roborazzi, Android via Robolectric and desktop)
         run: ./gradlew :androidApp:recordRoborazziDebug :desktopApp:recordRoborazziDesktop

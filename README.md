@@ -1,6 +1,6 @@
 # CMPTemplate
 
-Compose Multiplatform starter for **Android, iOS and desktop**: one shared Compose UI (screens,
+Compose Multiplatform starter. Generated apps are **Android and iOS** (add `--with-desktop` for a desktop app): one shared Compose UI (screens,
 strings, fonts, icons, theme all in `commonMain`), Navigation 3, Koin, state restoration, tested
 networking, Roborazzi screenshot tests and repeatable project generation. It ships the ControlFix
 branding, a Settings screen with About and an in-app "Suggest an idea / Report a bug" popup wired to the ControlFix reports

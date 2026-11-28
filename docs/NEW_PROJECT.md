@@ -1,6 +1,6 @@
 # Creating a new Compose Multiplatform project
 
-How to start a ControlFix app from this template (Android, iOS, desktop) and what to change before
+How to start a ControlFix app from this template (Android and iOS; desktop only with `--with-desktop`) and what to change before
 the first release. The lessons behind these rules are in [INSIGHTS.md](INSIGHTS.md).
 
 ## 1. Generate

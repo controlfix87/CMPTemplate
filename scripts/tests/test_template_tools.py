@@ -161,7 +161,7 @@ class TemplateToolsTest(unittest.TestCase):
         # projects had no shared module at all.
         with tempfile.TemporaryDirectory() as temp:
             result = load('new_project').create(Path(temp) / 'app', 'TestNotes', 'org.example.notes')
-            for module in ('common/core/designsystem', 'common/feature/about', 'common/feature/onboarding', 'common/sharedApp', 'desktopApp'):
+            for module in ('common/core/designsystem', 'common/feature/about', 'common/feature/onboarding', 'common/sharedApp'):
                 self.assertTrue((result / module / 'build.gradle.kts').exists(), module)
             app = (result / 'common/sharedApp/src/commonMain/kotlin/org/example/notes/app/App.kt').read_text()
             self.assertIn('OnboardingRoute', app)
@@ -180,6 +180,24 @@ class TemplateToolsTest(unittest.TestCase):
             self.assertIn('val start = Home', app)
             self.assertIn('onRunSetupAgain = null,', app)
             self.assertEqual([], load('check_project').check(result))
+
+    def test_generator_makes_android_and_ios_by_default(self):
+        with tempfile.TemporaryDirectory() as temp:
+            result = load('new_project').create(Path(temp) / 'app', 'TestNotes', 'org.example.notes')
+            self.assertTrue((result / 'androidApp').is_dir())
+            self.assertTrue((result / 'iosApp').is_dir())
+            self.assertFalse((result / 'desktopApp').exists())
+            for relative in ('settings.gradle.kts', 'scripts/verify.sh', '.github/workflows/ci.yml', 'TASKS.md'):
+                path = result / relative
+                if path.exists():
+                    self.assertNotIn(':desktopApp', path.read_text(), relative)
+            self.assertEqual([], load('check_project').check(result))
+
+    def test_generator_adds_the_desktop_app_on_request(self):
+        with tempfile.TemporaryDirectory() as temp:
+            result = load('new_project').create(Path(temp) / 'app', 'TestNotes', 'org.example.notes', desktop=True)
+            self.assertTrue((result / 'desktopApp/build.gradle.kts').exists())
+            self.assertIn('":desktopApp"', (result / 'settings.gradle.kts').read_text())
 
     def test_feature_cannot_depend_on_another_feature_under_common(self):
         module = load('check_project')
