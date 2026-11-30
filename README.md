@@ -92,7 +92,7 @@ one popup in its own design, and the "i" that opens About as a bottom sheet (mar
 recent log and last crash only with a bug report whose "Also attach app logs" box the user ticked
 (off by default; a suggestion never carries logs). The popup closes on Send and a snackbar shows
 "Sending...", then the ticket or "too many reports" (10 per hour). When the service cannot be reached
-or refuses the report, the mail app opens with a `mailto:bugreport@controlfix.net` holding subject,
+or refuses the report, the mail app opens with a `mailto:bug@controlfix.net` holding subject,
 message and device details. No
 secret is in the app; the endpoint is public by design. `CrashRecorder.install()` runs first in
 `Application.onCreate` (Android) and `main()` (desktop); iOS sends device details only.

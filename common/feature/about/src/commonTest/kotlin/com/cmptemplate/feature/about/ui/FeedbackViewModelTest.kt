@@ -118,7 +118,7 @@ class FeedbackViewModelTest {
         vm.state.test {
             vm.onAction(FeedbackAction.Send(ReportDraft(ReportKind.BUG, "T", "M")))
             val s = expectMostRecentItem()
-            assertTrue(s.mailFallback!!.startsWith("mailto:bugreport@controlfix.net"))
+            assertTrue(s.mailFallback!!.startsWith("mailto:bug@controlfix.net"))
             assertNull(s.notice)
             vm.onAction(FeedbackAction.MailHandled(opened = false))
             val after = expectMostRecentItem()
