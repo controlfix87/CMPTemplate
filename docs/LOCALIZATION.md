@@ -58,6 +58,14 @@ Pick one owner: either the in-app picker (what this template does) or the system
 in which case declare `localeConfig` and read `applicationLocales` back into
 `LocaleManager` at startup instead of pushing to it.
 
+## Play must not split languages
+
+An App Bundle normally gets language splits: Play installs only the device's languages from
+Android `res/` (app name, widgets, notification channels, any Android-only module). The app's
+language is picked in the app, so a Russian choice on a Hebrew phone would show English there.
+`androidApp/build.gradle.kts` sets `bundle { language { enableSplit = false } }`: keep it, and add
+it to every other installable module (wear, TV). Compose Resources live in assets and are never split.
+
 ## Hebrew needs two resource directories
 
 Compose Resources matches a `values-<lang>` directory by exact string against
