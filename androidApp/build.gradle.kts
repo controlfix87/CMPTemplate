@@ -15,6 +15,11 @@ plugins {
 // support since AGP 9.0").
 
 android {
+    bundle {
+        // The language is picked in the app, never taken from the device: every language ships in the base
+        // APK, or a Play install would only carry the device's language and fall back to English.
+        language { enableSplit = false }
+    }
     namespace = "com.cmptemplate.app"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
