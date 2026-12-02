@@ -24,7 +24,7 @@ python3 scripts/new_project.py --name MyApp --package net.controlfix.myapp --des
 | What | Where |
 |---|---|
 | App name in every language | `common/core/designsystem/.../composeResources/values*/strings.xml` `app_name` (+ Android `androidApp/src/main/res/values/strings.xml`) |
-| About line | `about_body` in all four languages |
+| About line | `about_body` in all five languages |
 | Privacy policy link | `ControlFixLinks.PRIVACY` (`common/feature/about/.../Links.kt`); stores require a real page |
 | App mark and launcher icon | Replace `AppMark` (drawn in code) and `androidApp/src/main/res/drawable/ic_launcher_*`; keep the mark inside the launcher safe zone |
 | Splash screen | Official SplashScreen API (`core-splashscreen`): replace the placeholder `androidApp/src/main/res/drawable/ic_splash_icon.xml` (mark inside the centre 192dp of 288dp) and, only if the brand differs, `splash_background`/`splash_icon` in `res/values{,-night}/colors.xml`. No splash Activity, no timed delay |
@@ -35,7 +35,7 @@ python3 scripts/new_project.py --name MyApp --package net.controlfix.myapp --des
 | Signing | `~/.gradle/gradle.properties` on the build machine: `controlfix.signing.<app>=<assets repo>/…/keystore.properties` (default ControlFix key; never copy the password into the repo) |
 | Targets | Drop iOS (and/or desktop) when the core feature cannot exist there (GameController, LockdownControl): remove the target from the conventions and the host module, say why in the README |
 
-Keep: the ControlFix palette and Exo 2, the language stack (en/he/ru/fr, never the device
+Keep: the ControlFix palette and Exo 2, the language stack (en/he/ru/fr/es, never the device
 language), Settings with the feedback menu (Suggest an idea / Report a bug) and the About sheet with support e-mail, the reports service app id = package.
 
 ## 3. Build features the template's way
@@ -55,7 +55,7 @@ language), Settings with the feedback menu (Suggest an idea / Report a bug) and 
   Register the module in `appModules` and extend `KoinModulesTest`.
 - **Navigation 3**: `@Serializable` keys, registered in `App.kt`'s `SerializersModule`; push guards
   against duplicate destinations; keep the back stack above `AppLocaleProvider`.
-- **Strings**: only in `core:designsystem` resources, all four languages, same placeholders
+- **Strings**: only in `core:designsystem` resources, all five languages, same placeholders
   (checked). Hebrew: edit `values-he` only.
 - **UI**: `ScreenHeader` (48dp back), `SectionCard`, `ContentMaxWidth` for wide screens,
   `safeDrawing` insets, a `testTag` on every control, `brandOutlinedButtonColors()` for outlined

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CMPTemplate</string>
+
+    <string name="example_title">Ejemplo</string>
+    <string name="example_loading">Cargando…</string>
+    <string name="example_retry">Reintentar</string>
+    <string name="example_error_no_internet">Sin conexión a Internet</string>
+    <string name="example_error_generic">Algo salió mal</string>
+    <string name="example_search">Buscar elementos de ejemplo</string>
+    <string name="example_empty">No hay elementos que coincidan</string>
+    <string name="example_detail">Elemento %1$s</string>
+    <string name="example_back">Atrás</string>
+    <string name="example_select_hint">Elige un elemento para ver sus detalles</string>
+
+    <string name="language">Idioma</string>
+    <string name="language_close">Cerrar</string>
+
+    <!-- Shared screens: theme, onboarding, About, reports. -->
+    <string name="common_back">Atrás</string>
+    <string name="common_close">Cerrar</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Según el dispositivo</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="onb_step_of">Paso %1$d de %2$d</string>
+    <string name="onb_step_welcome">Bienvenida</string>
+    <string name="onb_step_app">Configuración</string>
+    <string name="onb_step_done">Listo</string>
+    <string name="onb_welcome_title">Te damos la bienvenida a %1$s</string>
+    <string name="onb_welcome_body">Elige el idioma y el aspecto. Puedes cambiar ambos más tarde en Acerca de.</string>
+    <string name="onb_app_title">Personalización</string>
+    <string name="onb_app_body">Paso de ejemplo: sustitúyelo por lo que la app necesite en el primer inicio, como un permiso, una cuenta o una primera elección. Mantén la configuración breve; todo lo demás va en Ajustes.</string>
+    <string name="onb_done_title">Todo listo</string>
+    <string name="onb_done_body">Puedes volver a ejecutar la configuración desde Acerca de.</string>
+    <string name="onb_back">Anterior</string>
+    <string name="onb_next">Siguiente</string>
+    <string name="onb_skip">Omitir</string>
+    <string name="onb_start">Empezar</string>
+    <string name="about_title">Acerca de</string>
+    <string name="about_version">Versión %1$s</string>
+    <string name="about_body">Sustituye esta línea por una o dos frases sobre lo que hace la app.</string>
+    <string name="about_website">Sitio web</string>
+    <string name="about_privacy">Política de privacidad</string>
+    <string name="about_settings">Ajustes</string>
+    <string name="about_run_setup">Volver a ejecutar la configuración</string>
+    <string name="about_by">Por</string>
+    <string name="feedback_entry">Sugerencia / informar de un error</string>
+    <string name="feedback_suggest_title">Sugerir una idea</string>
+    <string name="feedback_bug_title">Informar de un error</string>
+    <string name="feedback_suggest_intro">¿Tienes una idea para mejorar %1$s? Leemos todas las sugerencias.</string>
+    <string name="feedback_bug_intro">¿Algo no funciona? Cuéntanos qué pasó; el registro de la app ayuda a encontrar el problema.</string>
+    <string name="feedback_suggest_field_title">La idea en pocas palabras</string>
+    <string name="feedback_suggest_field_message">Cuéntanos más</string>
+    <string name="feedback_suggest_hint">¿Qué debería hacer y cuándo lo usarías?</string>
+    <string name="feedback_bug_field_title">¿Qué salió mal?</string>
+    <string name="feedback_bug_field_message">Qué pasó</string>
+    <string name="feedback_bug_hint">¿Qué hiciste, qué pasó y qué esperabas que pasara?</string>
+    <string name="feedback_field_contact">Tu correo electrónico (opcional, para responderte)</string>
+    <string name="feedback_include_logs">Adjuntar también los registros de la app al informe</string>
+    <string name="feedback_logs_hint">Modelo del dispositivo, versión del sistema y el último registro de la app. Los tokens, claves, correos electrónicos y direcciones de red se eliminan antes del envío.</string>
+    <string name="feedback_crash_recorded">Se registró un cierre inesperado el %1$s; su registro va adjunto.</string>
+    <string name="feedback_privacy">Se envía por HTTPS al servicio de informes de ControlFix. Si no está disponible, se abrirá tu app de correo.</string>
+    <string name="feedback_send_suggestion">Enviar la idea</string>
+    <string name="feedback_send_bug">Enviar el informe</string>
+    <string name="feedback_cancel">Cancelar</string>
+    <string name="feedback_sending">Enviando…</string>
+    <string name="feedback_sent">Gracias, el informe se ha enviado.</string>
+    <string name="feedback_sent_id">Gracias, el informe se ha enviado (solicitud %1$s).</string>
+    <string name="feedback_rate_limited">Demasiados informes en la última hora. Inténtalo de nuevo más tarde.</string>
+    <string name="feedback_no_mail_app">El envío falló y no se encontró ninguna app de correo. Escribe a %1$s.</string>
+</resources>

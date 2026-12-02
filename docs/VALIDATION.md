@@ -44,7 +44,7 @@ so TPL-013 and TPL-014 remain external validation tasks.
 |---|---|---|
 | Locale unit tests | `./gradlew :common:core:designsystem:testAndroidHostTest` | `AppLocaleTest`, 11 tests, 0 failures (shipped-language set, code round-trip, RTL set, legacy `iw`→`he` normalisation, and `LocaleManager` repairing **and persisting** a missing/unrecognised preference) |
 | Locale in the production DI graph | `./gradlew :androidApp:testDebugUnitTest` | `KoinModulesTest`, 2 tests, 0 failures — `LocaleManager` now resolves from `appModules` |
-| Required-locale + string parity | `python3 scripts/check_project.py` | Pass, with `REQUIRED_LOCALES = ('he', 'iw', 'ru', 'fr')` enforced alongside the existing key/placeholder parity |
+| Required-locale + string parity | `python3 scripts/check_project.py` | Pass, with `REQUIRED_LOCALES = ('he', 'iw', 'ru', 'fr', 'es')` enforced alongside the existing key/placeholder parity |
 | Checker tests, including the new required-locale case | `python3 -m unittest discover -s scripts/tests` | 9 tests, pass (`test_missing_required_locale_fails` deletes a locale directory and asserts the checker reports it) |
 | Full gate after the change | `./scripts/verify.sh` | Pass end-to-end |
 

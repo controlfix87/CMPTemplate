@@ -32,7 +32,7 @@ DISPATCHERS_ALLOWED_FILE = 'DispatcherProvider.kt'
 # to values/ -- so the pairing is asserted here instead. `iw` is the generated legacy mirror of `he`
 # (see common/core/designsystem/build.gradle.kts); it is required too, because without it Hebrew silently
 # renders English on Android <= 33.
-REQUIRED_LOCALES = ('he', 'iw', 'ru', 'fr')
+REQUIRED_LOCALES = ('he', 'iw', 'ru', 'fr', 'es')
 
 def strip_common(parts):
     return tuple(parts[1:]) if parts and parts[0] == 'common' else tuple(parts)

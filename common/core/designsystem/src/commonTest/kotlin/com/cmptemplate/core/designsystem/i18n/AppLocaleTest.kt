@@ -25,12 +25,12 @@ class AppLocaleTest {
     }
 
     @Test
-    fun shipsTheFourDefaultLanguages() {
-        // The template's promise is English, Hebrew, Russian and French out of the box. Each also
+    fun shipsTheFiveDefaultLanguages() {
+        // The template's promise is English, Hebrew, Russian, French and Spanish out of the box. Each also
         // needs a values-<code>/strings.xml with the full key set -- scripts/check_project.py
         // enforces that half, this enforces the enum half.
         assertThat(AppLocale.entries.map { it.code })
-            .containsExactlyInAnyOrder("en", "he", "ru", "fr")
+            .containsExactlyInAnyOrder("en", "he", "ru", "fr", "es")
     }
 
     @Test

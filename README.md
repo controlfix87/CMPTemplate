@@ -52,7 +52,7 @@ no database plugin or schema is imposed on a new app before it needs persistence
 |---|---|
 | `common:core:model` | Pure shared domain models (`AppInfo`, sample item), JVM + optional iOS |
 | `common:core:common` | Typed results/errors, coroutine dispatcher abstraction |
-| `common:core:designsystem` | ControlFix theme (palette, Exo 2), `ThemeMode.isDark()`, shared components (`ScreenHeader`, `SectionCard`, `OptionCard`, `StepProgress`, `AppMark`, `Wordmark`, `AppIcons`), the language stack (`i18n/`) and English/Hebrew/Russian/French resources |
+| `common:core:designsystem` | ControlFix theme (palette, Exo 2), `ThemeMode.isDark()`, shared components (`ScreenHeader`, `SectionCard`, `OptionCard`, `StepProgress`, `AppMark`, `Wordmark`, `AppIcons`), the language stack (`i18n/`) and English/Hebrew/Russian/French/Spanish resources |
 | `common:core:datastore` | Jetpack DataStore (Preferences) on Android/iOS/desktop: `UserPreferencesRepository` (theme, onboarding done) as a `Flow`, corrupt-file recovery, in-memory fake |
 | `common:core:network` | HTTPS Ktor client, timeouts, redacted optional logging, OkHttp/Darwin engines |
 | `common:feature:example` | Repository seam, offline demo, tested HTTP adapter, MVI list/search and detail entries |
@@ -138,7 +138,7 @@ process-death, foldable/freeform, RTL, font-scale and IME checks are in
 
 ## Language
 
-English, Hebrew, Russian and French ship by default, listed once in
+English, Hebrew, Russian, French and Spanish ship by default, listed once in
 `common/core/designsystem/.../i18n/AppLocale.kt` and backed by one `values-<code>/strings.xml`
 each. The app language is **never** taken from the device language and changes in exactly
 one way: the user picks it through `LocaleManager.setLocale`, from the language cards (`LanguageChoices`)

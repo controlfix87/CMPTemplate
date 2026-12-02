@@ -75,7 +75,7 @@ Use it before hand-written adb/Gradle work:
   **app's** theme (`SystemBarsEffect`), not the phone's.
 - Shared components (`ScreenHeader`, `SectionCard`, `OptionCard`, `StepProgress`, ...) before new
   ones. Outlined buttons use `brandOutlinedButtonColors()`.
-- All user-visible text in Compose resources, English, Hebrew (RTL), Russian and French. The app
+- All user-visible text in Compose resources, English, Hebrew (RTL), Russian, French and Spanish. The app
   language never follows the device; it changes only through `LocaleManager.setLocale`. Edit
   `values-he/` only (`values-iw/` is generated). Use start/end, never left/right.
 - `contentDescription` on icons that carry meaning, touch targets >= 48dp, a `testTag` on every
