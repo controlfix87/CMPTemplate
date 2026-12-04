@@ -1,6 +1,9 @@
 package com.cmptemplate.core.designsystem.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -11,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -22,6 +26,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cmptemplate.core.designsystem.BrandColors
 import com.cmptemplate.core.designsystem.exo2FontFamily
+import com.cmptemplate.core.designsystem.generated.resources.Res
+import com.cmptemplate.core.designsystem.generated.resources.controlfix_logo_on_dark
+import com.cmptemplate.core.designsystem.generated.resources.controlfix_logo_on_light
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * Placeholder app mark in the ControlFix style: navy tile, lime arc, teal dot. Drawn in code so it
@@ -82,5 +90,20 @@ fun Wordmark(
         modifier,
         style = style.copy(fontFamily = exo2FontFamily(), fontWeight = FontWeight.ExtraBold),
         color = MaterialTheme.colorScheme.onBackground,
+    )
+}
+
+/**
+ * The ControlFix logo for "Made by" in About: the <Fix mark and CONTROLFIX.NET, without the tagline
+ * (unreadable this small). Light or dark artwork follows the theme. Source: controlfix87/assets,
+ * Brand/ControlFix-Brand-Kit/01-logo-horizontal/controlfix-compact-*.svg (840 px PNG renders).
+ */
+@Composable
+fun ControlFixLogo(modifier: Modifier = Modifier, maxWidth: Dp = 200.dp) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Image(
+        painterResource(if (dark) Res.drawable.controlfix_logo_on_dark else Res.drawable.controlfix_logo_on_light),
+        contentDescription = "ControlFix",
+        modifier = modifier.widthIn(max = maxWidth).fillMaxWidth(),
     )
 }

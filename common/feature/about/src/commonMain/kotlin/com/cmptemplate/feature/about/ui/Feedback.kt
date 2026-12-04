@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cmptemplate.core.designsystem.components.AppIcons
 import com.cmptemplate.core.designsystem.components.AppMark
+import com.cmptemplate.core.designsystem.components.ControlFixLogo
 import com.cmptemplate.core.designsystem.components.Wordmark
 import com.cmptemplate.core.designsystem.generated.resources.Res
 import com.cmptemplate.core.designsystem.generated.resources.about_by
@@ -255,7 +256,7 @@ fun FeedbackDialog(
 
 /**
  * About, in a bottom sheet from the "i" in the Settings action bar: mark, name, version, what the
- * app does, privacy policy, "By" ControlFix (taps open the website), website and support e-mail.
+ * app does, privacy policy, "By" and the ControlFix logo (taps open the website), website and support e-mail.
  * Bug reports and suggestions go through the feedback menu, not the support address.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -293,13 +294,10 @@ fun AboutSheetContent(app: AppInfo, uriHandler: UriHandler) {
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        // The ControlFix name in the brand style stands in for the logo image; taps open the website.
-        Wordmark(
-            "ControlFix",
-            modifier = Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button) { uriHandler.openSafely(ControlFixLinks.WEBSITE) }
+        // The ControlFix logo (light or dark artwork to match the theme); taps open the website.
+        ControlFixLogo(
+            Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button) { uriHandler.openSafely(ControlFixLinks.WEBSITE) }
                 .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 4.dp).testTag("about_controlfix"),
-            highlight = "Control",
-            style = MaterialTheme.typography.headlineMedium,
         )
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
