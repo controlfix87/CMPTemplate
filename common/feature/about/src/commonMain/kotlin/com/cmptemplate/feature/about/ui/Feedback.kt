@@ -4,16 +4,13 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,17 +26,13 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,14 +52,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cmptemplate.core.designsystem.components.AppIcons
-import com.cmptemplate.core.designsystem.components.AppMark
-import com.cmptemplate.core.designsystem.components.ControlFixLogo
-import com.cmptemplate.core.designsystem.components.Wordmark
 import com.cmptemplate.core.designsystem.generated.resources.Res
-import com.cmptemplate.core.designsystem.generated.resources.about_by
-import com.cmptemplate.core.designsystem.generated.resources.about_body
-import com.cmptemplate.core.designsystem.generated.resources.about_privacy
-import com.cmptemplate.core.designsystem.generated.resources.about_version
 import com.cmptemplate.core.designsystem.generated.resources.app_name
 import com.cmptemplate.core.designsystem.generated.resources.feedback_bug_field_message
 import com.cmptemplate.core.designsystem.generated.resources.feedback_bug_field_title
@@ -87,8 +73,6 @@ import com.cmptemplate.core.designsystem.generated.resources.feedback_suggest_fi
 import com.cmptemplate.core.designsystem.generated.resources.feedback_suggest_hint
 import com.cmptemplate.core.designsystem.generated.resources.feedback_suggest_intro
 import com.cmptemplate.core.designsystem.generated.resources.feedback_suggest_title
-import com.cmptemplate.core.model.AppInfo
-import com.cmptemplate.feature.about.ControlFixLinks
 import com.cmptemplate.feature.about.report.ReportDraft
 import com.cmptemplate.feature.about.report.ReportKind
 import com.cmptemplate.feature.about.report.ReportSender
@@ -252,65 +236,4 @@ fun FeedbackDialog(
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("feedback_cancel")) { Text(stringResource(Res.string.feedback_cancel)) }
         },
     )
-}
-
-/**
- * About, in a bottom sheet from the "i" in the Settings action bar: mark, name, version, what the
- * app does, privacy policy, "By" and the ControlFix logo (taps open the website), website and support e-mail.
- * Bug reports and suggestions go through the feedback menu, not the support address.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AboutSheet(app: AppInfo, uriHandler: UriHandler, onDismiss: () -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        modifier = Modifier.testTag("about_sheet"),
-    ) {
-        AboutSheetContent(app, uriHandler)
-    }
-}
-
-/** The sheet's body, apart from the sheet so screenshot tests can draw it in place. */
-@Composable
-fun AboutSheetContent(app: AppInfo, uriHandler: UriHandler) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        AppMark(size = 84.dp)
-        Wordmark(stringResource(Res.string.app_name))
-        Text(stringResource(Res.string.about_version, app.version), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-        Text(stringResource(Res.string.about_body), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-        TextButton(onClick = { uriHandler.openSafely(ControlFixLinks.PRIVACY) }, Modifier.testTag("about_privacy")) {
-            Text(stringResource(Res.string.about_privacy))
-        }
-        Text(
-            "—  " + stringResource(Res.string.about_by) + "  —",
-            style = MaterialTheme.typography.titleMedium,
-            color = colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        // The ControlFix logo (light or dark artwork to match the theme); taps open the website.
-        ControlFixLogo(
-            Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button) { uriHandler.openSafely(ControlFixLinks.WEBSITE) }
-                .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 4.dp).testTag("about_controlfix"),
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilledTonalButton(onClick = { uriHandler.openSafely(ControlFixLinks.WEBSITE) }, Modifier.testTag("about_website")) {
-                Icon(AppIcons.Language, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(ControlFixLinks.WEBSITE.removePrefix("https://").trimEnd('/'), Modifier.padding(start = 8.dp), maxLines = 1)
-            }
-            FilledTonalButton(onClick = { uriHandler.openSafely("mailto:${ControlFixLinks.SUPPORT_EMAIL}") }, Modifier.testTag("about_support")) {
-                Icon(AppIcons.Mail, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(ControlFixLinks.SUPPORT_EMAIL, Modifier.padding(start = 8.dp), maxLines = 1)
-            }
-        }
-    }
 }

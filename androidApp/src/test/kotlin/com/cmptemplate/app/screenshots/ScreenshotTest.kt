@@ -31,6 +31,7 @@ import com.cmptemplate.core.designsystem.components.FoldingState
 import com.cmptemplate.core.designsystem.components.LocalFoldingState
 import com.cmptemplate.feature.about.ui.AboutScreen
 import com.cmptemplate.feature.about.ui.AboutSheetContent
+import com.cmptemplate.core.model.AboutInfo
 import com.cmptemplate.feature.about.ui.FeedbackDialog
 import com.cmptemplate.feature.about.ui.FeedbackState
 import com.cmptemplate.feature.about.ui.SettingsCategory
@@ -146,6 +147,13 @@ class ScreenshotTest {
 
     @Test fun aboutSheetLight() = shot("about_sheet_light", dark = false) { AboutSheetContent(app, LocalUriHandler.current) }
 
+    // Content set by the owner on the config server (GET /v1/about): replaces the built-in texts field by field.
+    @Test fun aboutSheetRemote() = shot("about_sheet_remote_light", dark = false) { AboutSheetContent(app, LocalUriHandler.current, remoteAbout(english = true)) }
+
+    @Test fun aboutSheetRemoteHebrew() = shot("about_sheet_remote_he_dark") {
+        AppLocaleProvider(AppLocale.Hebrew) { AboutSheetContent(app, LocalUriHandler.current, remoteAbout(english = false)) }
+    }
+
     // The feedback popup is a dialog window: capture the whole screen, not the compose root.
     @Test fun feedbackSuggestion() = dialogShot("feedback_suggestion_dark") {
         FeedbackDialog(bug = false, crashAt = null, onSend = {}, onDismiss = {})
@@ -232,6 +240,12 @@ class ScreenshotTest {
 
     @Test fun aboutFont200() = shot("about_font200", content = large { AboutContent() })
     // endregion font scale
+
+    private fun remoteAbout(english: Boolean) = if (english) {
+        AboutInfo(tagline = "Tech • Mobile • Web • Server", body = "Locks distracting apps until you are done. Changed on the server, no update needed.", madeBy = "Made by", websiteLabel = "Our website", emailLabel = "Write to us")
+    } else {
+        AboutInfo(tagline = "Tech • Mobile • Web • Server", body = "נועלת אפליקציות מסיחות עד שתסיימו. הטקסט הזה הגיע מהשרת, בלי עדכון.", madeBy = "נוצר על ידי", websiteLabel = "האתר שלנו", emailLabel = "כתבו לנו", privacyLabel = "פרטיות")
+    }
 
     @Composable
     private fun AboutContent(category: SettingsCategory = SettingsCategory.Language) = AboutScreen(

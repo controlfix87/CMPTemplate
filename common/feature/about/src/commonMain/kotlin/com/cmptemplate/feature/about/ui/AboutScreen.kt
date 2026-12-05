@@ -66,6 +66,7 @@ import com.cmptemplate.core.designsystem.generated.resources.feedback_sending
 import com.cmptemplate.core.designsystem.generated.resources.feedback_sent
 import com.cmptemplate.core.designsystem.generated.resources.feedback_sent_id
 import com.cmptemplate.core.designsystem.i18n.AppLocale
+import com.cmptemplate.core.model.AboutInfo
 import com.cmptemplate.core.model.AppInfo
 import com.cmptemplate.core.model.ThemeMode
 import com.cmptemplate.feature.about.ControlFixLinks
@@ -98,6 +99,8 @@ fun AboutRoot(
         onFeedback = feedbackViewModel::onAction,
         onBack = onBack,
         onRunSetupAgain = onRunSetupAgain?.let { navigate -> { viewModel.onAction(AboutAction.RunSetupAgain); navigate() } },
+        about = state.about,
+        onAboutShown = { viewModel.onAction(AboutAction.AboutShown) },
     )
 }
 
@@ -121,8 +124,13 @@ fun AboutScreen(
     uriHandler: UriHandler = LocalUriHandler.current,
     category: SettingsCategory = SettingsCategory.Language,
     onCategory: (SettingsCategory) -> Unit = {},
+    /** The About sheet's content from the config server; null = the built-in texts. */
+    about: AboutInfo? = null,
+    onAboutShown: () -> Unit = {},
 ) {
     var showAbout by rememberSaveable { mutableStateOf(false) }
+    val currentOnAboutShown by rememberUpdatedState(onAboutShown)
+    LaunchedEffect(showAbout) { if (showAbout) currentOnAboutShown() }
     val snackbar = remember { SnackbarHostState() }
     val currentOnFeedback by rememberUpdatedState(onFeedback)
 
@@ -207,7 +215,7 @@ fun AboutScreen(
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding())
     }
 
-    if (showAbout) AboutSheet(app, uriHandler) { showAbout = false }
+    if (showAbout) AboutSheet(app, about, uriHandler) { showAbout = false }
     feedback.open?.let { open ->
         FeedbackDialog(
             bug = open.bug,

@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- Remote About content: the About sheet's texts, "Made by" logo (light/dark) and links come from the ControlFix RemoteConfig server (`GET /v1/about`, per app and language), cached per language in its own DataStore file, each field falling back to the built-in one; shared `RemoteConfigClient` (core:network) and `RemoteConfigCache` (core:datastore); tests and LTR/RTL screenshots (T0005)
 - Spanish (es) ships as the fifth default language (T1493)
 - Generator makes Android + iOS by default; desktop with --with-desktop; 17 generator tests pass; a generated app builds (debug) and its Android host tests pass; iOS host not built (T1396)
 - Device pass on Mac emulators (tablet, big phone, API 28 phone): launch, rotation, 200% font, dark, back, no crashes; recorded in docs/ANDROID-MODERNIZE.md (T1286)

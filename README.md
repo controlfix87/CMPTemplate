@@ -99,6 +99,22 @@ secret is in the app; the endpoint is public by design. `CrashRecorder.install()
 
 Before release: set `ControlFixLinks.PRIVACY` to the product's privacy page and write `about_body`.
 
+### Remote About content (no app release needed)
+
+The About sheet's texts, "Made by" logo and links can be changed by the owner on the ControlFix RemoteConfig
+server (admin UI, **About page**: "All apps" plus an optional override per app, EN/HE and more). The app asks
+`GET https://apps-remote-config.controlfix.net/v1/about?app=<app id>&lang=<he|en|…>` when Settings opens, when
+the language changes and when the sheet opens (at most every 30 minutes per language, `If-None-Match`), keeps the
+last good answer per language in its own DataStore file (`remote_config.preferences_pb`) and shows it at once.
+Each field falls back on its own: no answer, offline, first start or a field the owner left empty = the built-in
+string (`about_body`, `about_by`, `about_privacy`, `ControlFixLinks`). Every field is checked before it is cached
+or shown (`AboutInfo.sanitized`: plain text, length caps, https links, an e-mail address, logos only from
+`https://apps-remote-config.controlfix.net/i/<sha256>`); the remote logo loads with Coil into a fixed slot, with the
+built-in ControlFix logo as placeholder and on error. Code: `core:model` `AboutInfo`, `core:network`
+`RemoteConfigClient` (the one client for that server: banners and min-version reuse it), `core:datastore`
+`RemoteConfigCache`, `feature:about` `domain/AboutRepository.kt`, `data/RemoteAboutRepository.kt`, `ui/AboutSheet.kt`. The app id must exist on
+the server only for a per-app override; every app gets "All apps".
+
 ## Onboarding (optional)
 
 `feature:onboarding` opens on a fresh install: a numbered, titled step bar (finished steps tappable),
