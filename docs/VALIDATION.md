@@ -61,6 +61,9 @@ and reverted an externally-set per-app locale. That is evidence for the approach
 template's build of it. Rotation was not covered even there — the phone was locked throughout, so
 `user_rotation` never took effect.
 
+**iOS `CFBundleLocalizations` (en, he, ru, fr, es): declared, never built or run.** Open: whether iOS
+shows a per-app language setting and how it interacts with the in-app picker.
+
 **iOS: written, never compiled, never run.** `common/core/designsystem/src/iosMain/.../i18n/` has no
 compilation on this ARM64 Linux host (iOS targets are off unless `cmptemplate.enableIos=true` or
 macOS). Beyond compilation it carries a documented CMP 1.11.1 limitation — see

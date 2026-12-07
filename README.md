@@ -170,7 +170,7 @@ reset it, and the wrong language then surfaces on whatever screen composes next.
 [docs/LOCALIZATION.md](docs/LOCALIZATION.md) for the mechanism and the layered fix.
 
 Adding a language is: one `AppLocale` entry, one `values-<code>/strings.xml` with the
-full key set, and one line in `REQUIRED_LOCALES` in `scripts/check_project.py`. Hebrew is
+full key set, the code in `scripts/check_project.py` and in `iosApp/project.yml` (docs/LOCALIZATION.md). Hebrew is
 the exception — edit `values-he/` only; `values-iw/` is generated from it by a Gradle task
 because Android reports Hebrew as `iw` up to API 33 and as `he` from 34.
 

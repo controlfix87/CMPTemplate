@@ -112,4 +112,8 @@ is a Foundation implementation detail. **Treat "strings change on the next launc
 guaranteed behaviour on iOS.** Layout direction flips immediately on every platform,
 because it comes from `AppLocale.direction`.
 
+`iosApp/project.yml` declares the five languages in `CFBundleLocalizations`, because there are no
+`.lproj` folders to announce them. **Open, to check on a device:** iOS may then offer its own per-app
+language entry in Settings, a second owner of the language next to the in-app picker.
+
 None of the iOS code has been executed — see [VALIDATION.md](VALIDATION.md).

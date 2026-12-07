@@ -15,8 +15,9 @@ const val DEFAULT_LOCALE_CODE = "en"
 
 /**
  * Every language this app ships. Adding one means: a new entry here, a matching
- * `composeResources/values-<code>/strings.xml` with the full key set, and nothing else — the
- * picker, the persistence and the platform plumbing are all driven off this enum.
+ * `composeResources/values-<code>/strings.xml` with the full key set, and the code in the project
+ * checks and the iOS bundle (docs/LOCALIZATION.md) — the picker, the persistence and the platform
+ * plumbing are all driven off this enum.
  *
  * [code] doubles as the resource-directory suffix and the BCP-47 language tag handed to the
  * platform, so the two can never disagree (`AppLocaleTest` asserts it).
