@@ -23,7 +23,7 @@ python3 scripts/new_project.py --name MyApp --package net.controlfix.myapp --des
 
 | What | Where |
 |---|---|
-| App name in every language | `common/core/designsystem/.../composeResources/values*/strings.xml` `app_name` (+ Android `androidApp/src/main/res/values/strings.xml`) |
+| App name in every language | `common/core/designsystem/.../composeResources/values*/strings.xml` `app_name` (+ Android `androidApp/src/main/res/values/strings.xml`, `translatable="false"` unless the launcher name is translated) |
 | About line | `about_body` in all five languages |
 | Privacy policy link | `ControlFixLinks.PRIVACY` (`common/feature/about/.../Links.kt`); stores require a real page |
 | App mark and launcher icon | Replace `AppMark` (drawn in code) and `androidApp/src/main/res/drawable/ic_launcher_*`; keep the mark inside the launcher safe zone |

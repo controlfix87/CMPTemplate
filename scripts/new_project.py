@@ -108,7 +108,7 @@ def create(destination, name, package, onboarding=True, desktop=False):
             while old_parent != source_root and old_parent.exists() and not any(old_parent.iterdir()):
                 old_parent.rmdir()
                 old_parent = old_parent.parent
-        (destination / 'androidApp/src/main/res/values/strings.xml').write_text(f'<resources>\n    <string name="app_name">{name}</string>\n</resources>\n')
+        (destination / 'androidApp/src/main/res/values/strings.xml').write_text(f'<resources>\n    <string name="app_name" translatable="false">{name}</string>\n</resources>\n')
         desktop_shots = ', :desktopApp:recordRoborazziDesktop' if desktop else ''
         (destination / 'TASKS.md').write_text(f'# {name} startup tasks\n\n- [ ] Run scripts/verify.sh on this generated project.\n- [ ] Run device restoration/inset tests.\n- [ ] Build and run the iOS simulator host on macOS.\n- [ ] Replace the example with the first real feature, including DI and tests.\n- [ ] Write the About line (about_body) and set the privacy policy link (ControlFixLinks.PRIVACY).\n- [ ] Record and review the screenshots: :androidApp:recordRoborazziDebug{desktop_shots}.\n- [ ] Configure product identity, icons, backup policy and signing before release.\n')
         (destination / 'docs/VALIDATION.md').write_text('# Generated project validation\n\nThis copy has not been validated yet. The source template validation does not\nprove this project builds. Run `./scripts/verify.sh`, `:androidApp:assembleRelease`,\ndevice tests and the macOS checks; record exact results here.\n')

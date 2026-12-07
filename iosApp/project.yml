@@ -17,6 +17,9 @@ targets:
         # Required by Compose Multiplatform for 120 Hz ProMotion (GameController); without it iOS logs
         # a warning and caps animations at 60 Hz.
         CADisableMinimumFrameDurationOnPhone: true
+        # The languages the app ships (see docs/LOCALIZATION.md). The strings live in Compose
+        # Resources, so without this iOS and the App Store see an English-only app.
+        CFBundleLocalizations: [en, he, ru, fr, es]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cmptemplate.app

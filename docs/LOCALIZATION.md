@@ -1,6 +1,7 @@
 # Language
 
-English, Hebrew, Russian, French and Spanish ship by default. The app language is never taken from
+English, Hebrew, Russian, French and Spanish ship by default, and every app built from this template
+keeps all five: a string is added or changed in all of them in the same change. The app language is never taken from
 the device language, and changes in exactly one way: the user picks it in
 the language cards (`LanguageChoices`) in onboarding and About, or `LanguagePickerDialog`.
 
@@ -79,12 +80,21 @@ wrong on half the fleet, and the failure is silent: Hebrew falls back to `values
 tasks. **Edit `values-he/` only.** `values-iw/` is committed solely so a fresh checkout or
 IDE import has it before the task first runs.
 
+## What the check covers
+
+`scripts/check_project.py` requires every translatable string, in every module that has strings (Compose
+Resources or Android `res/`), to exist in all five languages with the same placeholders. A name that is
+the same everywhere is marked `translatable="false"` (the Android `app_name`; to translate the launcher
+name, remove the mark and add `values-<code>/`). It also requires the five codes in
+`CFBundleLocalizations` in `iosApp/project.yml`.
+
 ## Adding a language
 
 1. An entry in `AppLocale` (`common/core/designsystem/.../i18n/AppLocale.kt`).
 2. `common/core/designsystem/src/commonMain/composeResources/values-<code>/strings.xml`, with the
    *full* key set — `scripts/check_project.py` enforces key parity and placeholder parity.
-3. Add the code to `REQUIRED_LOCALES` in `scripts/check_project.py`.
+3. Add the code to `REQUIRED_LOCALES` and `IOS_LOCALIZATIONS` in `scripts/check_project.py`, and to
+   `CFBundleLocalizations` in `iosApp/project.yml`.
 
 `AppLocaleTest` asserts the shipped set, the code round-trip, the RTL set, and that
 `LocaleManager` repairs a missing or unrecognised preference to the default *and writes it

@@ -150,6 +150,36 @@ class TemplateToolsTest(unittest.TestCase):
             (base / f'values-{module.REQUIRED_LOCALES[0]}/strings.xml').unlink()
             self.assertEqual(1, len(module.check(root)))
 
+    def test_every_module_and_ios_need_every_language(self):
+        module = load('check_project')
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            def write(relative, text):
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                (root / relative).write_text(text)
+            def strings(base, code, body='<string name="a">%1$s</string>'):
+                write(f'{base}/values{code}/strings.xml', f'<resources>{body}</resources>')
+            shared = 'common/core/designsystem/src/commonMain/composeResources'
+            for code in ('', *(f'-{c}' for c in module.REQUIRED_LOCALES)):
+                strings(shared, code)
+            wear = 'wearApp/src/main/res'
+            strings(wear, '', '<string name="a">%1$s</string><string name="n" translatable="false">App</string>')
+            for code in ('-iw', '-ru', '-fr'):
+                strings(wear, code)
+            write(f'{wear}/values-night/colors.xml', '<resources><color name="c">#000000</color></resources>')
+            write('iosApp/project.yml', '        CFBundleLocalizations: [en, he, ru, fr]\n')
+
+            errors = module.localization(root)
+            self.assertEqual(2, len(errors), errors)
+            self.assertIn('missing values-es', errors[0])
+            self.assertIn('missing es', errors[1])
+
+            strings(wear, '-es', '<string name="a">x</string>')
+            write('iosApp/project.yml', '        CFBundleLocalizations: [en, he, ru, fr, es]\n')
+            errors = module.localization(root)
+            self.assertEqual(1, len(errors), errors)
+            self.assertIn('placeholders differ for a', errors[0])
+
     def test_generator_supports_package_nested_under_template_package(self):
         module = load('new_project')
         with tempfile.TemporaryDirectory() as temp:

@@ -27,12 +27,66 @@ DISPATCHERS_IMPORT = re.compile(r'\s*import\s+kotlinx\.coroutines\.Dispatchers$'
 # Dispatchers.setMain/resetMain to control the test dispatcher.
 DISPATCHERS_ALLOWED_FILE = 'DispatcherProvider.kt'
 
-# Every language AppLocale ships, by resource-directory suffix. A language listed in the enum with
-# no resource directory does not fail the build on its own -- Compose Resources silently falls back
-# to values/ -- so the pairing is asserted here instead. `iw` is the generated legacy mirror of `he`
-# (see common/core/designsystem/build.gradle.kts); it is required too, because without it Hebrew silently
-# renders English on Android <= 33.
+# Every app ships en, he, ru, fr and es; en is the default `values/` directory. A language listed in
+# the AppLocale enum with no resource directory does not fail the build on its own -- Compose Resources
+# silently falls back to values/ -- so the pairing is asserted here instead. `iw` is the generated legacy
+# mirror of `he` (see common/core/designsystem/build.gradle.kts); Compose Resources needs it too, because
+# without it Hebrew silently renders English on Android <= 33.
 REQUIRED_LOCALES = ('he', 'iw', 'ru', 'fr', 'es')
+IOS_LOCALIZATIONS = ('en', 'he', 'ru', 'fr', 'es')
+
+def translatable(directory, errors):
+    """name -> placeholders of every translatable string, plurals and string-array in a values dir."""
+    result = {}
+    for path in sorted(directory.glob('*.xml')):
+        for element in ET.parse(path).getroot():
+            if element.tag not in ('string', 'plurals', 'string-array') or element.get('translatable') == 'false':
+                continue
+            name = element.get('name')
+            if name in result:
+                errors.append(f'{path}: duplicate string key {name}')
+            found = re.findall(r'%(?:\d+\$)?[dsf]', ''.join(element.itertext()))
+            # Plural forms differ per language, so only which placeholders appear matters there.
+            result[name] = sorted(found if element.tag == 'string' else set(found))
+    return result
+
+def localization(root):
+    """Every module with strings (Compose or Android resources) carries all of them in every language."""
+    errors = []
+    bases = {path.parent.parent for path in files(root) if path.suffix == '.xml' and path.parent.name == 'values'}
+    # The shared strings must exist; losing them must not pass as "nothing to check".
+    bases.add(root / 'common/core/designsystem/src/commonMain/composeResources')
+    for base in sorted(bases):
+        default = translatable(base / 'values', errors)
+        if not default:
+            continue
+        found = {d.name[len('values-'):]: translatable(d, errors)
+                 for d in base.glob('values-*') if re.fullmatch(r'values-[a-z]{2}', d.name)}
+        required = set(REQUIRED_LOCALES)
+        if base.name == 'res':  # Android treats he and iw as one language; either directory serves.
+            required -= {'iw', 'he'}
+            if not (found.get('iw') or found.get('he')):
+                errors.append(f'{base}: missing values-iw (Hebrew) strings')
+        for code in sorted(required):
+            if not found.get(code):
+                errors.append(f'{base}: missing values-{code} strings')
+        for code, localized in sorted(found.items()):
+            if not localized:
+                continue
+            if default.keys() != localized.keys():
+                differ = ', '.join(sorted(default.keys() ^ localized.keys()))
+                errors.append(f'{base}/values-{code}: string keys differ from default locale: {differ}')
+            for key in sorted(default.keys() & localized.keys()):
+                if default[key] != localized[key]:
+                    errors.append(f'{base}/values-{code}: format placeholders differ for {key}')
+    ios = root / 'iosApp/project.yml'
+    if ios.exists():
+        declared = re.search(r'^\s*CFBundleLocalizations:\s*\[([^\]]*)\]', ios.read_text(), re.MULTILINE)
+        codes = {c.strip(' \'"') for c in declared.group(1).split(',')} if declared else set()
+        for code in IOS_LOCALIZATIONS:
+            if code not in codes:
+                errors.append(f'{ios}: CFBundleLocalizations is missing {code}')
+    return errors
 
 def strip_common(parts):
     return tuple(parts[1:]) if parts and parts[0] == 'common' else tuple(parts)
@@ -86,26 +140,7 @@ def check(root, only=False):
     errors = purity(root)
     if only:
         return errors
-    base = root / 'common/core/designsystem/src/commonMain/composeResources'
-    def strings(path):
-        parsed = ET.parse(path)
-        rows = parsed.findall('string')
-        result = {e.attrib['name']: ''.join(e.itertext()) for e in rows}
-        if len(result) != len(rows):
-            errors.append(f'{path}: duplicate string key')
-        return result
-    default = strings(base / 'values/strings.xml')
-    for code in REQUIRED_LOCALES:
-        if not (base / f'values-{code}/strings.xml').exists():
-            errors.append(f'{base}: missing values-{code}/strings.xml')
-    for path in base.glob('values-*/strings.xml'):
-        localized = strings(path)
-        if default.keys() != localized.keys():
-            errors.append(f'{path}: string keys differ from default locale')
-        for key in default.keys() & localized.keys():
-            placeholders = lambda s: sorted(re.findall(r'%(?:\d+\$)?[dsf]', s))
-            if placeholders(default[key]) != placeholders(localized[key]):
-                errors.append(f'{path}: format placeholders differ for {key}')
+    errors += localization(root)
     for path in files(root):
         if path.suffix == '.xml':
             ET.parse(path)
