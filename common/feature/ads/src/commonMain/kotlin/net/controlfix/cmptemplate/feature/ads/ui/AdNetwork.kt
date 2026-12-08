@@ -6,7 +6,7 @@ import net.controlfix.cmptemplate.core.model.AdAudience
 
 /**
  * The platform's ad network, the fallback of a place with no banner of the owner's. It is composed only where the
- * age gate and the server allow AdMob, so an implementation starts its SDK from here and nowhere else.
+ * age gate allows an ad and the owner did not remove the place, so an implementation starts its SDK from here and nowhere else.
  */
 interface AdNetwork {
     @Composable

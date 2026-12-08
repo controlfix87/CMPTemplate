@@ -41,8 +41,8 @@ import net.controlfix.cmptemplate.feature.ads.domain.BannerRepository
 
 /**
  * The owner's banners and ad places from the config server. The app registers its [BannerLocations.ALL] (only
- * when the list or the version changed, at most once a day; new places stay pending until the owner approves
- * them). The last answer is cached and shown at once; a fresh one is asked for at most every 30 minutes and
+ * when the list or the version changed, at most once a day; the owner's banners reach a new place once the owner
+ * approved it, AdMob is there from the start). The last answer is cached and shown at once; a fresh one is asked for at most every 30 minutes and
  * when the language changes. The server learns only the app id, language and version.
  */
 class RemoteBannerRepository(
@@ -174,7 +174,7 @@ class RemoteBannerRepository(
                     allAges = (o["allAges"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true,
                 )
             }
-            return AdPlacements(banners, places("off"), places("admob"))
+            return AdPlacements(banners, places("off"))
         }
     }
 }

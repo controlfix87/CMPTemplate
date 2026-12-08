@@ -24,8 +24,8 @@ class RemoteBannerRepositoryTest {
         assertNull(first.color)
         assertEquals(false, first.allAges)
         assertTrue(parsed.banners.last().allAges)
+        // The body's "admob" list is from an older server contract and changes nothing.
         assertEquals(setOf("about"), parsed.removed)
-        assertEquals(setOf("detail.bottom"), parsed.admob)
     }
 
     @Test fun `an answer that is not an object is ignored`() {

@@ -17,25 +17,26 @@ class PlaceContentTest {
         placeContent(location, AdsState(audience, placements))
 
     @Test fun `nothing before the age screen is answered`() {
-        val all = AdPlacements(listOf(banner("settings.top")), admob = setOf("settings.top"))
+        val all = AdPlacements(listOf(banner("settings.top")))
         assertEquals(PlaceContent.None, content("settings.top", AdAudience.NOT_ANSWERED, all))
     }
 
-    @Test fun `no ad by default - AdMob only where the server lists the place and did not remove it`() {
-        assertEquals(PlaceContent.None, content("settings.top", AdAudience.ADULT))
-        val admob = AdPlacements(admob = setOf("settings.top"))
-        assertEquals(PlaceContent.Network, content("settings.top", AdAudience.ADULT, admob))
-        assertEquals(PlaceContent.None, content("settings.top", AdAudience.ADULT, admob.copy(removed = setOf("settings.top"))))
+    @Test fun `AdMob is the default - only a removed place stays empty`() {
+        assertEquals(PlaceContent.Network, content("settings.top", AdAudience.ADULT))
+        val removed = AdPlacements(removed = setOf("settings.top"))
+        assertEquals(PlaceContent.None, content("settings.top", AdAudience.ADULT, removed))
+        assertEquals(PlaceContent.Network, content("settings.bottom", AdAudience.ADULT, removed))
     }
 
-    @Test fun `the owner banner wins over AdMob`() {
+    @Test fun `the owner banner wins over AdMob and shows at a removed place too`() {
         val own = banner("settings.top")
-        val placements = AdPlacements(listOf(own), admob = setOf("settings.top"))
-        assertEquals(PlaceContent.Own(own), content("settings.top", AdAudience.ADULT, placements))
+        assertEquals(PlaceContent.Own(own), content("settings.top", AdAudience.ADULT, AdPlacements(listOf(own))))
+        val removed = AdPlacements(listOf(own), removed = setOf("settings.top"))
+        assertEquals(PlaceContent.Own(own), content("settings.top", AdAudience.ADULT, removed))
     }
 
     @Test fun `a minor gets one place per screen and only banners for all ages`() {
-        val placements = AdPlacements(listOf(banner("settings.bottom")), admob = setOf("settings.top", "settings.bottom", "about"))
+        val placements = AdPlacements(listOf(banner("settings.bottom")))
         assertEquals(PlaceContent.None, content("settings.top", AdAudience.MINOR, placements))
         assertEquals(PlaceContent.None, content("about", AdAudience.MINOR, placements))
         assertEquals(PlaceContent.Network, content("settings.bottom", AdAudience.MINOR, placements))
@@ -44,8 +45,7 @@ class PlaceContentTest {
     }
 
     @Test fun `ad level off - ads removed or not known yet leave every place empty`() {
-        val placements = AdPlacements(admob = setOf(BannerLocations.SETTINGS_BOTTOM))
-        val adult = AdsState(AdAudience.ADULT, placements)
+        val adult = AdsState(AdAudience.ADULT)
         assertEquals(PlaceContent.Network, placeContent(BannerLocations.SETTINGS_BOTTOM, adult))
         for (state in listOf(
             adult.copy(level = AdLevel.OFF),

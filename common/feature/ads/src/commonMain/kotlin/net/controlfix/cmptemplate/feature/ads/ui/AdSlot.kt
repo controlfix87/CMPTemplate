@@ -37,12 +37,6 @@ import net.controlfix.cmptemplate.core.model.PromoBanner
 /** The owner's banners may reach minors too, but only ones marked "Suitable for all ages" (AgeGate.ownBannerAllowed). */
 private const val OWN_BANNERS_FOR_NON_ADULTS = true
 
-/**
- * No ad by default: AdMob fills a place only where the server lists it (`admob`). Set to false for the older
- * behaviour, where every place without an owner banner shows AdMob unless the owner removed it.
- */
-private const val ADMOB_ONLY_WHERE_SERVER_SAYS = true
-
 /** What an ad place draws now. */
 sealed interface PlaceContent {
     /** Nothing: no frame, no space. */
@@ -54,7 +48,8 @@ sealed interface PlaceContent {
 /**
  * The age gate comes first: not answered = nothing; a minor = one place per screen. Then the user's own choice (ad
  * level, or ads removed). Then the owner's live banner
- * (for a minor only one allowed for all ages), else the ad network where the server allows it.
+ * (for a minor only one allowed for all ages), else the ad network: it is the default at every place, also before
+ * the server answered, unless the owner removed the place (`off`).
  */
 fun placeContent(location: String, state: AdsState): PlaceContent {
     val mode = AgeGate.adMode(state.audience)
@@ -64,10 +59,9 @@ fun placeContent(location: String, state: AdsState): PlaceContent {
     val own = state.placements.banners.firstOrNull {
         it.location == location && AgeGate.ownBannerAllowed(state.audience, OWN_BANNERS_FOR_NON_ADULTS, it.allAges, it.link)
     }
-    val network = location !in state.placements.removed && (!ADMOB_ONLY_WHERE_SERVER_SAYS || location in state.placements.admob)
     return when {
         own != null -> PlaceContent.Own(own)
-        network -> PlaceContent.Network
+        location !in state.placements.removed -> PlaceContent.Network
         else -> PlaceContent.None
     }
 }

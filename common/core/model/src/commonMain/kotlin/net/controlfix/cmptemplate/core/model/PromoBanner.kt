@@ -4,8 +4,8 @@ package net.controlfix.cmptemplate.core.model
 data class BannerLocation(val key: String, val label: String)
 
 /**
- * The one declared list of ad places; it is registered with the ControlFix server, which lets the owner approve
- * each one, assign banners to it and say where AdMob may fill it. EDIT per app: one place per screen or sheet that
+ * The one declared list of ad places; it is registered with the ControlFix server. AdMob is the default at each one;
+ * the owner can approve a place and assign banners to it, or remove it from the app. EDIT per app: one place per screen or sheet that
  * shows an ad, never the main screen, a lock or sign-in screen, the age screen, onboarding or "Update required".
  */
 object BannerLocations {

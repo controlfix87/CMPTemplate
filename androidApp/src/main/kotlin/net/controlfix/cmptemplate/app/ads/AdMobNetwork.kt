@@ -27,7 +27,7 @@ import com.google.android.gms.ads.AdView
 import net.controlfix.cmptemplate.core.model.AdAudience
 import net.controlfix.cmptemplate.feature.ads.ui.AdNetwork
 
-/** AdMob adaptive banners. Composed only where the age gate and the config server allow AdMob. */
+/** AdMob adaptive banners. Composed only where the age gate allows an ad and the owner did not remove the place. */
 class AdMobNetwork(private val ads: AdsController, private val unit: String) : AdNetwork {
     @Composable
     override fun Banner(audience: AdAudience, modifier: Modifier) {

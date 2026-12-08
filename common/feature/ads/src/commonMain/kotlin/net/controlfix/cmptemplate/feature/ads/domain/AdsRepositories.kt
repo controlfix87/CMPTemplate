@@ -28,13 +28,12 @@ interface AgeRepository {
 }
 
 /**
- * What the config server says about the ad places: the owner's banners live now, the places the owner removed
- * ([removed]) and the places where AdMob may fill an empty one ([admob]). Nothing known = nothing shown.
+ * What the config server says about the ad places: the owner's banners live now and the places the owner removed
+ * ([removed]). Every other place is the ad network's, so nothing known = AdMob everywhere.
  */
 data class AdPlacements(
     val banners: List<PromoBanner> = emptyList(),
     val removed: Set<String> = emptySet(),
-    val admob: Set<String> = emptySet(),
 )
 
 interface BannerRepository {

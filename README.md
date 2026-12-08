@@ -129,8 +129,8 @@ Start order: splash, genuine install, minimum version, age screen, onboarding (f
 - **Age screen:** one question, "are you 18 or older?", asked once. No ad SDK call before the answer; minors get
   child-safe ads in one place per screen.
 - **Ad places** (`BannerLocations`): `settings.top`, `settings.bottom`, `detail.bottom`, `about`. A place shows the
-  owner's banner, else AdMob only where the server lists it, else nothing. AdMob is Android only; iOS and desktop
-  show the owner's banners.
+  owner's banner, else AdMob; it stays empty only where the owner removed it (the server's `off` list). AdMob is the
+  default before the server answers too. It is Android only; iOS and desktop show the owner's banners.
 - Not included: rewarded ad breaks (hub skill `ads-free`), extra places for wide windows (`remote-banners`).
 
 Release hardening: [docs/security/HARDENING.md](docs/security/HARDENING.md).

@@ -49,9 +49,9 @@ language), Settings with the feedback menu (Suggest an idea / Report a bug) and 
 
 ### Config server (owner, admin UI)
 
-Create the app with id = the package (`net.controlfix.<app>`). Then approve its ad places after the first start,
-assign banners, tick where AdMob may fill a place, and set a minimum version only once that version is fully rolled
-out in the store.
+Create the app with id = the package (`net.controlfix.<app>`). AdMob shows at every declared place from the first
+start. In the admin UI, approve the places that should carry your own banners, remove the ones that should show no
+ad, and set a minimum version only once that version is fully rolled out in the store.
 
 ## 3. Build features the template's way
 

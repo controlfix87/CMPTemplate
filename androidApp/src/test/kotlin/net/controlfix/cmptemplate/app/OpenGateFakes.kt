@@ -12,6 +12,8 @@ import net.controlfix.cmptemplate.feature.ads.domain.AdPlacements
 import net.controlfix.cmptemplate.feature.ads.domain.AgeRepository
 import net.controlfix.cmptemplate.feature.ads.domain.BannerRepository
 import net.controlfix.cmptemplate.feature.ads.domain.NoPurchases
+import net.controlfix.cmptemplate.feature.ads.ui.AdNetwork
+import net.controlfix.cmptemplate.feature.ads.ui.NoAdNetwork
 import net.controlfix.cmptemplate.feature.update.domain.AppUpdater
 import net.controlfix.cmptemplate.feature.update.domain.InstallCheck
 import net.controlfix.cmptemplate.feature.update.domain.NoUpdater
@@ -22,6 +24,8 @@ import org.koin.dsl.module
 /** The app already past its gates, with no server or store: version allowed, an adult, no ads, nothing from Play. */
 val openGateFakes = module {
     single<AdFreeRepository> { NoPurchases }
+    // An adult with no server answer gets the ad network, so tests need one that never starts Google's SDK.
+    single<AdNetwork> { NoAdNetwork }
     single<AppUpdater> { NoUpdater }
     single<InstallCheck> { TrustedInstall }
     single<MinVersionRepository> {
