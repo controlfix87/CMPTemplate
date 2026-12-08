@@ -32,7 +32,7 @@ jobs:
         run: ./gradlew :androidApp:recordRoborazziDebug :desktopApp:recordRoborazziDesktop
       - name: Verify release shrinking
         run: |
-          ./gradlew :androidApp:assembleRelease
+          ./gradlew :androidApp:assembleRelease -Padmob.allowTestAds=true
           python3 scripts/check_apk.py androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
       - uses: actions/upload-artifact@v4
         if: always()
@@ -93,7 +93,7 @@ jobs:
       - run: brew install xcodegen
       - run: ./scripts/ios-project.sh
       - name: Compile and link shared iOS framework
-        run: ./gradlew -Pcmptemplate.enableIos=true :common:sharedApp:linkDebugFrameworkIosSimulatorArm64 :common:core:common:iosSimulatorArm64Test :common:feature:example:iosSimulatorArm64Test :common:feature:about:iosSimulatorArm64Test
+        run: ./gradlew -Pcmptemplate.enableIos=true :common:sharedApp:linkDebugFrameworkIosSimulatorArm64 :common:core:common:iosSimulatorArm64Test :common:feature:example:iosSimulatorArm64Test :common:feature:about:iosSimulatorArm64Test :common:feature:update:iosSimulatorArm64Test :common:feature:ads:iosSimulatorArm64Test
       - name: Build Swift host for simulator
         run: xcodebuild -project iosApp/CMPTemplate.xcodeproj -scheme CMPTemplate -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath iosApp/build CODE_SIGNING_ALLOWED=NO build
       - uses: actions/upload-artifact@v4

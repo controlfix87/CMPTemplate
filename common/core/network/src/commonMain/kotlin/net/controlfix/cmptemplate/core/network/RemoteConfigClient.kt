@@ -5,15 +5,20 @@ import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
+import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 
 /**
  * The ControlFix RemoteConfig server's public, read-only API (project ControlFix-RemoteConfig, hub skill
- * `remote-banners`): About content today (`/v1/about`); banners and the minimum version use the same host and
- * the same rules when an app adds them. One host, https only, no login, nothing about the user is sent.
+ * `remote-banners`): About content, the owner's banners and ad places, and the minimum app version. One host,
+ * https only, no login, nothing about the user is sent.
  */
 object RemoteConfig {
     const val HOST = "apps-remote-config.controlfix.net"
@@ -58,7 +63,26 @@ class RemoteConfigClient(private val http: HttpClient) {
         }
     }
 
+    /**
+     * The two writes the server accepts: the app's ad places (`v1/apps/<appId>/locations`) and the anonymous banner
+     * counters (`v1/events`). True only for a 2xx answer; never throws (except cancellation).
+     */
+    suspend fun post(path: String, json: String): Boolean {
+        require(POST_PATH.matches(path) && ".." !in path) { "unknown write path" }
+        return try {
+            http.post(path) {
+                expectSuccess = false
+                setBody(TextContent(json, ContentType.Application.Json))
+            }.status.isSuccess()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     companion object {
+        private val POST_PATH = Regex("^v1/(events|apps/[A-Za-z0-9._-]{1,80}/locations)$")
         const val MAX_BODY = 64 * 1024
         private val PATH = Regex("^v1/[a-z0-9/-]{1,60}$")
     }

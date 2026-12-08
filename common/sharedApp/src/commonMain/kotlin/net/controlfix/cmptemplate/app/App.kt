@@ -3,6 +3,9 @@ package net.controlfix.cmptemplate.app
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +18,19 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import net.controlfix.cmptemplate.core.designsystem.CMPTemplateTheme
 import net.controlfix.cmptemplate.core.datastore.dataStoreModule
+import net.controlfix.cmptemplate.core.designsystem.components.AdsUi
+import net.controlfix.cmptemplate.core.designsystem.components.LocalAds
+import net.controlfix.cmptemplate.core.model.AppInfo
+import net.controlfix.cmptemplate.core.model.BannerStats
+import net.controlfix.cmptemplate.core.network.remoteConfigModule
+import net.controlfix.cmptemplate.feature.ads.di.featureAdsModule
+import net.controlfix.cmptemplate.feature.ads.ui.AdNetwork
+import net.controlfix.cmptemplate.feature.ads.ui.AdSlot
+import net.controlfix.cmptemplate.feature.ads.ui.AdsViewModel
+import net.controlfix.cmptemplate.feature.ads.ui.AgeScreen
+import net.controlfix.cmptemplate.feature.update.di.featureUpdateModule
+import net.controlfix.cmptemplate.feature.update.ui.UpdateRequiredScreen
+import net.controlfix.cmptemplate.feature.update.ui.openStore
 import net.controlfix.cmptemplate.core.designsystem.i18n.AppLocaleProvider
 import net.controlfix.cmptemplate.core.designsystem.i18n.LocaleManager
 import net.controlfix.cmptemplate.core.designsystem.i18n.localeModule
@@ -43,7 +59,10 @@ import org.koin.dsl.module
 val appModules = listOf(
     localeModule(),
     dataStoreModule(),
-    module { viewModelOf(::AppViewModel) },
+    module { viewModelOf(::AppViewModel); viewModelOf(::GateViewModel) },
+    remoteConfigModule,
+    featureUpdateModule,
+    featureAdsModule,
     featureExampleModule,
     featureAboutModule,
     featureOnboardingModule, // [onboarding]
@@ -76,7 +95,14 @@ fun App(onFirstScreenReady: () -> Unit = {}) {
     // One DataStore read at start; until then draw only the background, never a guessed screen
     // (on Android the system splash covers this; desktop and iOS see the plain background).
     val ready = appState as? AppUiState.Ready
-    if (ready == null) {
+    val gateViewModel: GateViewModel = koinViewModel()
+    val gate by gateViewModel.state.collectAsStateWithLifecycle()
+    // Also asks the server for a newer minimum version, on start and on every return.
+    LifecycleResumeEffect(gateViewModel) {
+        gateViewModel.onResume()
+        onPauseOrDispose { }
+    }
+    if (ready == null || gate == GateState.Loading) {
         CMPTemplateTheme { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) }
         return
     }
@@ -107,25 +133,56 @@ fun App(onFirstScreenReady: () -> Unit = {}) {
 
         // Strings and layout direction both come from this one value, so they cannot disagree.
         AppLocaleProvider(locale) {
-            NavDisplay(
-                backStack = backStack,
-                onBack = goBack,
-                entryDecorators = listOf(saveableStateDecorator, viewModelStoreDecorator),
-                entryProvider = entryProvider {
-                    exampleEntries(
-                        onDetail = { id -> push(ExampleRoute.Detail(id)) },
+            // Order: minimum version, age, then onboarding and the app. A blocked user reaches none of the rest:
+            // no screen is composed, so no ad, consent form or banner request starts.
+            when (val current = gate) {
+                GateState.Loading -> Unit
+                is GateState.UpdateRequired -> {
+                    val uri = LocalUriHandler.current
+                    val info: AppInfo = koinInject()
+                    UpdateRequiredScreen(current.current, current.minimum, onUpdate = { openStore(info, uri) })
+                }
+                is GateState.AskAge -> AgeScreen(current.askedAge, gateViewModel::onAge)
+                GateState.Open -> WithAds {
+                    NavDisplay(
+                        backStack = backStack,
                         onBack = goBack,
-                        onAbout = { push(AboutRoute.About) },
+                        entryDecorators = listOf(saveableStateDecorator, viewModelStoreDecorator),
+                        entryProvider = entryProvider {
+                            exampleEntries(
+                                onDetail = { id -> push(ExampleRoute.Detail(id)) },
+                                onBack = goBack,
+                                onAbout = { push(AboutRoute.About) },
+                            )
+                            aboutEntries(
+                                onBack = goBack,
+                                // About's ViewModel clears "done" in DataStore, then this navigates.
+                                onRunSetupAgain = { resetTo(OnboardingRoute) }, // [onboarding]
+                                // onRunSetupAgain = null, // without onboarding
+                            )
+                            onboardingEntries(onDone = { resetTo(Home) }) // [onboarding]
+                        },
                     )
-                    aboutEntries(
-                        onBack = goBack,
-                        // About's ViewModel clears "done" in DataStore, then this navigates.
-                        onRunSetupAgain = { resetTo(OnboardingRoute) }, // [onboarding]
-                        // onRunSetupAgain = null, // without onboarding
-                    )
-                    onboardingEntries(onDone = { resetTo(Home) }) // [onboarding]
-                },
-            )
+                }
+            }
         }
     }
+}
+
+/** Provides the ad places to every screen inside, and refreshes the banners on start and on every return. */
+@Composable
+private fun WithAds(content: @Composable () -> Unit) {
+    val viewModel: AdsViewModel = koinViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val network: AdNetwork = koinInject()
+    val stats: BannerStats = koinInject()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
+    val ads = AdsUi(
+        place = { location, modifier -> AdSlot(state, location, network, stats, modifier) },
+        privacyChoices = network.privacyChoices(),
+    )
+    CompositionLocalProvider(LocalAds provides ads, content = content)
 }

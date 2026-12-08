@@ -9,6 +9,7 @@ import net.controlfix.cmptemplate.feature.example.ui.ExampleViewModel
 import net.controlfix.cmptemplate.core.datastore.InMemoryUserPreferences
 import net.controlfix.cmptemplate.core.datastore.UserPreferencesRepository
 import net.controlfix.cmptemplate.feature.about.ui.AboutViewModel
+import net.controlfix.cmptemplate.feature.ads.ui.AdsViewModel
 import net.controlfix.cmptemplate.core.model.AppInfo
 import net.controlfix.cmptemplate.feature.about.report.Diagnostics
 import net.controlfix.cmptemplate.feature.about.report.NoDiagnostics
@@ -60,9 +61,11 @@ class KoinModulesTest {
     }
 
     @Test fun `production composition resolves app, about, feedback and onboarding view models`() {
-        val app = koinApplication { modules(appModules + hostFakes) }
+        val app = koinApplication { modules(appModules + openGateFakes + hostFakes) }
         try {
             assertNotNull(app.koin.get<AppViewModel>())
+            assertNotNull(app.koin.get<GateViewModel>())
+            assertNotNull(app.koin.get<AdsViewModel>())
             assertNotNull(app.koin.get<AboutViewModel>())
             assertNotNull(app.koin.get<ReportSender>())
             assertNotNull(app.koin.get<FeedbackViewModel>())

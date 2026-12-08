@@ -45,7 +45,7 @@ class DesktopScreenshotTest {
             override fun write(code: String) { this.code = code }
         }
         startKoin {
-            modules(appModules + desktopHostModule() + module {
+            modules(appModules + desktopHostModule() + openGateFakes + module {
                 single<UserPreferencesRepository> { preferences }
                 single<LocaleStore> { memoryLocale }
             })

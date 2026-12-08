@@ -14,6 +14,14 @@ plugins {
 // 'org.jetbrains.kotlin.android' plugin is no longer required for Kotlin
 // support since AGP 9.0").
 
+// AdMob: debug builds always use Google's public test ids. Release builds use the real ids from the Gradle
+// properties admob.appId and admob.unit.banner and refuse to ship the test ids (-Padmob.allowTestAds=true for CI
+// and other builds that are never published).
+val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val testBannerUnit = "ca-app-pub-3940256099942544/9214589741"
+val admobAppId = (findProperty("admob.appId") as String?) ?: testAdmobAppId
+val bannerUnit = (findProperty("admob.unit.banner") as String?) ?: testBannerUnit
+
 android {
     bundle {
         // The language is picked in the app, never taken from the device: every language ships in the base
@@ -31,8 +39,13 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["admobAppId"] = testAdmobAppId
+        buildConfigField("String", "ADMOB_UNIT", "\"$testBannerUnit\"")
+    }
 
-
+    // Only the app's own languages (Hebrew under both codes): library strings in other languages are never shown.
+    androidResources {
+        localeFilters += setOf("en", "he", "iw", "ru", "fr", "es")
     }
 
     // Release key (ControlFix convention): a keystore.properties (storeFile, storePassword, keyAlias,
@@ -42,6 +55,8 @@ android {
     val signing = (findProperty("controlfix.signing.cmptemplate") as String?)?.let(::File)?.takeIf { it.isFile }
     if (signing != null) signingConfigs.create("release") {
         val p = Properties().apply { signing.inputStream().use { load(it) } }
+        // Every release of every app is signed with the ControlFix master key, never another one.
+        check(p.getProperty("keyAlias") == "ControlFix") { "Release signing must use the ControlFix master key (alias ControlFix)" }
         storeFile = File(signing.parentFile, p.getProperty("storeFile"))
         storePassword = p.getProperty("storePassword")
         keyAlias = p.getProperty("keyAlias")
@@ -57,6 +72,9 @@ android {
 
     buildTypes {
         release {
+            isDebuggable = false
+            manifestPlaceholders["admobAppId"] = admobAppId
+            buildConfigField("String", "ADMOB_UNIT", "\"$bannerUnit\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -93,6 +111,10 @@ dependencies {
     implementation(project(":common:core:datastore"))
     implementation(project(":common:feature:example"))
     implementation(project(":common:feature:about"))
+    implementation(project(":common:feature:update"))
+    implementation(project(":common:feature:ads"))
+    implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
     implementation(project(":common:feature:onboarding")) // [onboarding]
 
     implementation(compose.runtime)
@@ -136,4 +158,14 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+}
+
+// Never ship Google's test ads in a release.
+val refuseTestAds = (admobAppId == testAdmobAppId || bannerUnit == testBannerUnit) &&
+    (findProperty("admob.allowTestAds") as String?) != "true"
+tasks.matching { it.name.matches(Regex("(assemble|bundle|package)Release")) }.configureEach {
+    val refuse = refuseTestAds
+    doFirst {
+        check(!refuse) { "Release ad ids are Google's test ids: set admob.appId and admob.unit.banner (or -Padmob.allowTestAds=true for a build that is never published)." }
+    }
 }

@@ -89,6 +89,10 @@ androidx-lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecy
 androidx-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 androidx-navigation-compose = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "androidx-navigation-cmp" }
 
+# --- ads (Android): AdMob and Google's consent form ---
+play-services-ads = { module = "com.google.android.gms:play-services-ads", version = "24.5.0" }
+user-messaging-platform = { module = "com.google.android.ump:user-messaging-platform", version = "3.2.0" }
+
 # --- storage ---
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }

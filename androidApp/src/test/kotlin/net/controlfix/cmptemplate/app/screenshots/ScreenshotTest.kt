@@ -14,6 +14,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.controlfix.cmptemplate.app.App
 import net.controlfix.cmptemplate.app.androidHostModule
 import net.controlfix.cmptemplate.app.appModules
+import net.controlfix.cmptemplate.app.openGateFakes
+import net.controlfix.cmptemplate.core.model.BannerStats
+import net.controlfix.cmptemplate.core.model.PromoBanner
+import net.controlfix.cmptemplate.feature.ads.ui.AgeScreen
+import net.controlfix.cmptemplate.feature.ads.ui.OwnBanner
+import net.controlfix.cmptemplate.feature.update.ui.UpdateRequiredScreen
 import net.controlfix.cmptemplate.core.designsystem.CMPTemplateTheme
 import net.controlfix.cmptemplate.core.datastore.InMemoryUserPreferences
 import net.controlfix.cmptemplate.core.datastore.UserPreferencesRepository
@@ -87,7 +93,7 @@ class ScreenshotTest {
             val context = ApplicationProvider.getApplicationContext<Application>()
             androidContext(context)
             // In-memory settings, onboarding already done: Home is the start screen.
-            modules(appModules + androidHostModule(context) + module {
+            modules(appModules + androidHostModule(context) + openGateFakes + module {
                 single<UserPreferencesRepository> { InMemoryUserPreferences(UserSettings(onboardingDone = true)) }
             })
         }
@@ -136,6 +142,28 @@ class ScreenshotTest {
         OnboardingScreen(OnboardingState(OnboardingStep.WELCOME, AppLocale.English, ThemeMode.DARK)) {}
     }
     // endregion onboarding
+
+    // region gates and ads
+    @Test fun updateRequired() = shot("update_required_dark") { UpdateRequiredScreen("1.0", "2.0", onUpdate = {}) }
+
+    @Test fun updateRequiredHebrew() = shot("update_required_he_light", dark = false) {
+        AppLocaleProvider(AppLocale.Hebrew) { UpdateRequiredScreen("1.0", "2.0", onUpdate = {}) }
+    }
+
+    @Test fun ageScreen() = shot("age_dark") { AgeScreen(18, onAnswer = {}) }
+
+    @Test fun ageScreenHebrew() = shot("age_he_light", dark = false) {
+        AppLocaleProvider(AppLocale.Hebrew) { AgeScreen(18, onAnswer = {}) }
+    }
+
+    @Test fun ownBanner() = shot("own_banner_light", dark = false) {
+        val stats = object : BannerStats {
+            override fun recordView(banner: PromoBanner) = Unit
+            override fun recordTap(banner: PromoBanner) = Unit
+        }
+        OwnBanner(PromoBanner("1", "settings.top", "Try ControlBar", "Another app from ControlFix.", null, "https://controlfix.net", "#101D33"), stats)
+    }
+    // endregion gates and ads
 
     @Test fun about() = shot("about_dark") { AboutContent() }
 

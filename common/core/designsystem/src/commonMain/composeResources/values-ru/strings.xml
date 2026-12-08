@@ -69,4 +69,16 @@
     <string name="feedback_sent_id">Спасибо, отчёт отправлен (заявка %1$s).</string>
     <string name="feedback_rate_limited">Слишком много отчётов за последний час. Попробуйте позже.</string>
     <string name="feedback_no_mail_app">Не удалось отправить, и почтовое приложение не найдено. Напишите на %1$s.</string>
+    <string name="update_required_title">Требуется обновление</string>
+    <string name="update_required_body">Эта версия (%1$s) больше не поддерживается. Чтобы продолжить пользоваться приложением, обновите его до версии %2$s или новее.</string>
+    <string name="update_required_button">Обновить</string>
+    <string name="age_title">Вам %1$d лет или больше?</string>
+    <string name="age_body">Мы спрашиваем всех. Точный возраст указывать не нужно. Ответ хранится только на этом устройстве и никуда не отправляется.</string>
+    <string name="age_older">%1$d или старше</string>
+    <string name="age_younger">Младше %1$d</string>
+    <string name="age_confirm_title">Подтвердить?</string>
+    <string name="age_confirm_body">Ваш ответ: %1$s. Изменить его потом нельзя.</string>
+    <string name="age_confirm_yes">Подтвердить</string>
+    <string name="age_confirm_back">Назад</string>
+    <string name="ads_privacy_choices">Настройки конфиденциальности рекламы</string>
 </resources>

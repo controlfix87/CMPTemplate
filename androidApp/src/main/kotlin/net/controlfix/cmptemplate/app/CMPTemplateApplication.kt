@@ -3,7 +3,13 @@ package net.controlfix.cmptemplate.app
 import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
+import net.controlfix.cmptemplate.app.ads.AdMobNetwork
+import net.controlfix.cmptemplate.app.ads.AdsController
+import net.controlfix.cmptemplate.app.ads.AdsSdk
+import net.controlfix.cmptemplate.app.ads.GoogleAdsSdk
 import net.controlfix.cmptemplate.core.designsystem.i18n.AndroidAppLocale
+import net.controlfix.cmptemplate.feature.ads.domain.CountrySignals
+import net.controlfix.cmptemplate.feature.ads.ui.AdNetwork
 import net.controlfix.cmptemplate.core.model.AppInfo
 import net.controlfix.cmptemplate.feature.about.report.CrashRecorder
 import org.koin.dsl.module
@@ -60,4 +66,9 @@ fun androidHostModule(context: Context) = module {
             platform = "android",
         )
     }
+    // AdMob and the device's countries, replacing the shared defaults (no ad network, no country signal).
+    single<CountrySignals> { AndroidCountrySignals(context) }
+    single<AdsSdk> { GoogleAdsSdk(testDevice = BuildConfig.DEBUG) }
+    single { AdsController(get()) }
+    single<AdNetwork> { AdMobNetwork(get(), BuildConfig.ADMOB_UNIT) }
 }

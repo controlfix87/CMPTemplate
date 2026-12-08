@@ -3,6 +3,9 @@ kotlin {
     sourceSets.commonMain.dependencies {
         implementation(projects.common.feature.example)
         implementation(projects.common.feature.about)
+        implementation(projects.common.feature.update)
+        implementation(projects.common.feature.ads)
+        implementation(projects.common.core.network) // remoteConfigModule
         implementation(projects.common.feature.onboarding) // [onboarding]
         implementation(projects.common.core.designsystem)
         implementation(projects.common.core.model) // AppInfo for the iOS host module

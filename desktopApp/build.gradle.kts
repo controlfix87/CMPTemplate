@@ -33,6 +33,8 @@ kotlin {
         }
         getByName("desktopTest").dependencies {
             implementation(libs.kotlin.test)
+            implementation(project(":common:feature:update"))
+            implementation(project(":common:feature:ads"))
             implementation(libs.roborazzi.compose.desktop)
             @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
             implementation(compose.uiTest)

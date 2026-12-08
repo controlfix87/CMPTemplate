@@ -130,6 +130,24 @@ class TemplateToolsTest(unittest.TestCase):
             with tempfile.TemporaryDirectory() as temp, self.assertRaises(ValueError):
                 module.create(Path(temp) / 'app', name, package)
 
+    def test_weakened_release_hardening_fails(self):
+        checker = load('check_project')
+        with tempfile.TemporaryDirectory() as temp:
+            root = load('new_project').create(Path(temp) / 'app', 'TestNotes')
+            self.assertEqual([], checker.hardening(root))
+            manifest = root / 'androidApp/src/main/AndroidManifest.xml'
+            original = manifest.read_text()
+            for old, new in (('android:allowBackup="false"', 'android:allowBackup="true"'),
+                             ('android:usesCleartextTraffic="false"', 'android:usesCleartextTraffic="true"'),
+                             ('</application>', '<receiver android:name=".Open" android:exported="true" /></application>')):
+                with self.subTest(change=new):
+                    manifest.write_text(original.replace(old, new))
+                    self.assertEqual(1, len(checker.hardening(root)))
+            manifest.write_text(original)
+            gradle = root / 'androidApp/build.gradle.kts'
+            gradle.write_text(gradle.read_text().replace('isMinifyEnabled = true', 'isMinifyEnabled = false'))
+            self.assertEqual(1, len(checker.hardening(root)))
+
     def test_missing_required_locale_fails(self):
         # A language listed in AppLocale with no values-<code>/strings.xml does not fail the build
         # on its own -- Compose Resources silently falls back to values/ -- so a deleted directory

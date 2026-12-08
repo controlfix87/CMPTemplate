@@ -31,6 +31,8 @@ include(":common:core:datastore")     // DataStore user settings (theme, onboard
 // module directly -- shared code moves into :core instead.
 include(":common:feature:example")
 include(":common:feature:about")       // ControlFix About + report/suggestion screen (reports.controlfix.net)
+include(":common:feature:update")      // blocking "Update required" screen below the owner's minimum version
+include(":common:feature:ads")         // age screen, ad places, the owner's banners (config server)
 include(":common:feature:onboarding")  // [onboarding] optional first-run setup
 
 // ---- app ------------------------------------------------------------------

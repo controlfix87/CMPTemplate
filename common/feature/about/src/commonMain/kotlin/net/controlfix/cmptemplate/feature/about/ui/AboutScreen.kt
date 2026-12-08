@@ -48,7 +48,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import net.controlfix.cmptemplate.core.designsystem.components.AdPlace
 import net.controlfix.cmptemplate.core.designsystem.components.AppIcons
+import net.controlfix.cmptemplate.core.designsystem.components.LocalAds
+import net.controlfix.cmptemplate.core.designsystem.generated.resources.ads_privacy_choices
+import net.controlfix.cmptemplate.core.model.BannerLocations
 import net.controlfix.cmptemplate.core.designsystem.components.ContentMaxWidth
 import net.controlfix.cmptemplate.core.designsystem.components.LanguageChoices
 import net.controlfix.cmptemplate.core.designsystem.components.ScreenHeader
@@ -159,6 +163,7 @@ fun AboutScreen(
                 // Wide window: one app bar on top, categories on the left, the chosen one on the right.
                 Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     SettingsHeader(onBack, onFeedback, onAbout = { showAbout = true }, Modifier.fillMaxWidth())
+                    AdPlace(BannerLocations.SETTINGS_TOP)
                     TwoPane(
                         first = {
                             Column(
@@ -176,6 +181,7 @@ fun AboutScreen(
                                         Text(stringResource(Res.string.about_run_setup))
                                     }
                                 }
+                                AdPrivacyButton()
                             }
                         },
                         second = {
@@ -191,6 +197,7 @@ fun AboutScreen(
                         modifier = Modifier.weight(1f),
                         firstWeight = 0.35f,
                     )
+                    AdPlace(BannerLocations.SETTINGS_BOTTOM)
                 }
             } else {
                 Column(
@@ -199,6 +206,7 @@ fun AboutScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     SettingsHeader(onBack, onFeedback, onAbout = { showAbout = true }, Modifier.fillMaxWidth().widthIn(max = ContentMaxWidth))
+                    AdPlace(BannerLocations.SETTINGS_TOP)
 
                     SectionCard {
                         LanguageChoices(locale, onLocale)
@@ -208,7 +216,9 @@ fun AboutScreen(
                                 Text(stringResource(Res.string.about_run_setup))
                             }
                         }
+                        AdPrivacyButton()
                     }
+                    AdPlace(BannerLocations.SETTINGS_BOTTOM)
                 }
             }
         }
@@ -223,6 +233,15 @@ fun AboutScreen(
             onSend = { onFeedback(FeedbackAction.Send(it)) },
             onDismiss = { onFeedback(FeedbackAction.Close) },
         )
+    }
+}
+
+/** Only where the law requires it (the ads feature says so): reopens the consent form. */
+@Composable
+private fun AdPrivacyButton() {
+    val open = LocalAds.current.privacyChoices ?: return
+    OutlinedButton(onClick = open, Modifier.testTag("settings_ad_privacy"), colors = brandOutlinedButtonColors()) {
+        Text(stringResource(Res.string.ads_privacy_choices))
     }
 }
 

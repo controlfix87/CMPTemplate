@@ -17,7 +17,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import net.controlfix.cmptemplate.core.designsystem.components.AdPlace
 import net.controlfix.cmptemplate.core.designsystem.components.AppIcons
+import net.controlfix.cmptemplate.core.model.BannerLocations
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -190,8 +192,9 @@ private fun ExampleDetailTwoPane(itemId: String, onDetail: (String) -> Unit, onA
 @Composable
 fun ExampleDetailScreen(itemId: String, onBack: () -> Unit) {
     Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
-            ExampleDetailContent(itemId, onBack, Modifier.widthIn(max = 840.dp).fillMaxSize())
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), horizontalAlignment = Alignment.CenterHorizontally) {
+            ExampleDetailContent(itemId, onBack, Modifier.widthIn(max = 840.dp).fillMaxWidth().weight(1f))
+            AdPlace(BannerLocations.DETAIL_BOTTOM, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         }
     }
 }

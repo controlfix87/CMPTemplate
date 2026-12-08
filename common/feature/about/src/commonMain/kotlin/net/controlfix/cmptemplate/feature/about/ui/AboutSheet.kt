@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import net.controlfix.cmptemplate.core.designsystem.components.AdPlace
+import net.controlfix.cmptemplate.core.model.BannerLocations
 import net.controlfix.cmptemplate.core.designsystem.components.AppIcons
 import net.controlfix.cmptemplate.core.designsystem.components.AppMark
 import net.controlfix.cmptemplate.core.designsystem.components.ControlFixLogo
@@ -88,6 +90,7 @@ fun AboutSheetContent(app: AppInfo, uriHandler: UriHandler, about: AboutInfo? = 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        AdPlace(BannerLocations.ABOUT)
         AppMark(size = 84.dp)
         Wordmark(a.title ?: stringResource(Res.string.app_name))
         a.tagline?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = colors.primary, textAlign = TextAlign.Center, modifier = Modifier.testTag("about_tagline")) }

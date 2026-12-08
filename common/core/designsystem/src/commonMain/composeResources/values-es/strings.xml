@@ -69,4 +69,16 @@
     <string name="feedback_sent_id">Gracias, el informe se ha enviado (solicitud %1$s).</string>
     <string name="feedback_rate_limited">Demasiados informes en la última hora. Inténtalo de nuevo más tarde.</string>
     <string name="feedback_no_mail_app">El envío falló y no se encontró ninguna app de correo. Escribe a %1$s.</string>
+    <string name="update_required_title">Actualización necesaria</string>
+    <string name="update_required_body">Esta versión (%1$s) ya no es compatible. Para seguir usando la aplicación, actualiza a la versión %2$s o posterior.</string>
+    <string name="update_required_button">Actualizar</string>
+    <string name="age_title">¿Tienes %1$d años o más?</string>
+    <string name="age_body">Se lo preguntamos a todo el mundo. No hace falta indicar tu edad exacta. Tu respuesta se queda en este dispositivo y no se envía a ningún sitio.</string>
+    <string name="age_older">%1$d años o más</string>
+    <string name="age_younger">Menos de %1$d años</string>
+    <string name="age_confirm_title">¿Confirmar?</string>
+    <string name="age_confirm_body">Tu respuesta: %1$s. No se podrá cambiar más adelante.</string>
+    <string name="age_confirm_yes">Confirmar</string>
+    <string name="age_confirm_back">Atrás</string>
+    <string name="ads_privacy_choices">Privacidad de los anuncios</string>
 </resources>

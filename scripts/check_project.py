@@ -136,11 +136,49 @@ def layer_imports(root):
                 errors.append(f'{path.relative_to(root)}:{line}: pure core imports outer layer: {target}')
     return errors
 
+def hardening(root):
+    """The release hardening every app keeps (docs/security/HARDENING.md)."""
+    gradle = root / 'androidApp/build.gradle.kts'
+    if not gradle.exists():
+        return []
+    errors = []
+    build = gradle.read_text()
+    release = re.search(r'\brelease\s*\{(.*?)\n        \}', build, re.DOTALL)
+    if not release or 'isMinifyEnabled = true' not in release.group(1):
+        errors.append(f'{gradle}: release must keep R8 on (isMinifyEnabled = true)')
+    if 'isDebuggable = true' in build:
+        errors.append(f'{gradle}: no build type sets isDebuggable = true')
+    android = '{http://schemas.android.com/apk/res/android}'
+    manifest = root / 'androidApp/src/main/AndroidManifest.xml'
+    application = ET.parse(manifest).getroot().find('application')
+    if application is None:
+        return errors + [f'{manifest}: no <application>']
+    for name, wanted in (('allowBackup', 'false'), ('usesCleartextTraffic', 'false')):
+        if application.get(android + name) != wanted:
+            errors.append(f'{manifest}: android:{name} must be "{wanted}"')
+    for name in ('networkSecurityConfig', 'dataExtractionRules'):
+        if not application.get(android + name):
+            errors.append(f'{manifest}: android:{name} is missing')
+    if application.get(android + 'debuggable'):
+        errors.append(f'{manifest}: never set android:debuggable')
+    for node in application:
+        if node.get(android + 'exported') != 'true':
+            continue
+        launcher = any(c.get(android + 'name') == 'android.intent.category.LAUNCHER' for c in node.iter('category'))
+        # Anything else exported needs a permission, so another app cannot just call it.
+        if not launcher and not node.get(android + 'permission'):
+            errors.append(f'{manifest}: exported {node.tag} {node.get(android + "name")} without a permission')
+    for path in files(root):
+        if path.suffix in {'.jks', '.keystore', '.p12'} and 'debug' not in path.name:
+            errors.append(f'{path.relative_to(root)}: signing keys never live in the project')
+    return errors
+
 def check(root, only=False):
     errors = purity(root)
     if only:
         return errors
     errors += localization(root)
+    errors += hardening(root)
     for path in files(root):
         if path.suffix == '.xml':
             ET.parse(path)
