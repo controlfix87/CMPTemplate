@@ -33,6 +33,7 @@ include(":common:feature:example")
 include(":common:feature:about")       // ControlFix About + report/suggestion screen (reports.controlfix.net)
 include(":common:feature:update")      // blocking "Update required" screen below the owner's minimum version
 include(":common:feature:ads")         // age screen, ad places, the owner's banners (config server)
+include(":common:feature:backup")      // Google Drive encrypted backup (skills/drive-backup)
 include(":common:feature:onboarding")  // [onboarding] optional first-run setup
 
 // ---- app ------------------------------------------------------------------

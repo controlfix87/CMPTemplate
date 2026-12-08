@@ -5,6 +5,16 @@ import net.controlfix.cmptemplate.core.model.AppInfo
 import org.koin.compose.KoinApplication
 import org.koin.dsl.module
 import platform.Foundation.NSBundle
+import net.controlfix.cmptemplate.app.backup.IosBackupBridges
+import net.controlfix.cmptemplate.app.backup.SettingsBackupContributor
+import net.controlfix.cmptemplate.app.backup.iosBackupModule
+import net.controlfix.cmptemplate.feature.backup.di.driveBackupModule
+import net.controlfix.cmptemplate.feature.backup.domain.BackupContributor
+import org.koin.dsl.bind
+
+private fun iosBackupContributors() = module {
+    single { SettingsBackupContributor(get(), get(), get()) } bind BackupContributor::class
+}
 
 /** Who this build is, from Info.plist (reports file tickets under the bundle id). Not run on Linux. */
 private fun iosHostModule() = module {
@@ -22,6 +32,8 @@ private fun iosHostModule() = module {
     }
 }
 
-fun MainViewController() = ComposeUIViewController {
-    KoinApplication(application = { modules(appModules + iosHostModule()) }) { App() }
+fun MainViewController(backup: IosBackupBridges) = ComposeUIViewController {
+    KoinApplication(application = {
+        modules(appModules + iosHostModule() + iosBackupModule(backup) + driveBackupModule() + iosBackupContributors())
+    }) { App() }
 }

@@ -14,6 +14,9 @@ val AgeGateStore = named("ageGateDataStore")
 /** Ad bookkeeping: what was registered with the server and the banner counters not sent yet. */
 val AdsStore = named("adsDataStore")
 
+/** Google Drive backup: password-wrapped key, key id, biometric blob, last backup time. */
+val DriveBackupStore = named("driveBackupDataStore")
+
 /** Provides [PreferencesPath]: the absolute settings file path in app-private storage. */
 internal expect fun preferencesPathModule(): Module
 
@@ -28,6 +31,7 @@ fun dataStoreModule(): Module = module {
     single(RemoteConfigStore) { createPreferencesDataStore(siblingPath(get(PreferencesPath), REMOTE_CONFIG_FILE)) }
     single { RemoteConfigCache(get(RemoteConfigStore)) }
     single(AgeGateStore) { createPreferencesDataStore(siblingPath(get(PreferencesPath), "age_gate.preferences_pb")) }
+    single(DriveBackupStore) { createPreferencesDataStore(siblingPath(get(PreferencesPath), "drive_backup.preferences_pb")) }
     single(AdsStore) { createPreferencesDataStore(siblingPath(get(PreferencesPath), "ads.preferences_pb")) }
 }
 

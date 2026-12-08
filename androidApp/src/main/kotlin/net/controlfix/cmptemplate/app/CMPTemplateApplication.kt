@@ -1,6 +1,17 @@
 package net.controlfix.cmptemplate.app
 
 import android.app.Application
+import net.controlfix.cmptemplate.app.backup.ActivityHolder
+import net.controlfix.cmptemplate.app.backup.AndroidBiometricVault
+import net.controlfix.cmptemplate.app.backup.AndroidDriveAuth
+import net.controlfix.cmptemplate.app.backup.SettingsBackupContributor
+import net.controlfix.cmptemplate.feature.backup.di.driveBackupModule
+import net.controlfix.cmptemplate.feature.backup.domain.BackupContributor
+import net.controlfix.cmptemplate.feature.backup.domain.BackupCrypto
+import net.controlfix.cmptemplate.feature.backup.domain.BiometricVault
+import net.controlfix.cmptemplate.feature.backup.domain.DriveAuth
+import net.controlfix.cmptemplate.feature.backup.domain.JcaBackupCrypto
+import org.koin.dsl.bind
 import android.content.Context
 import android.content.res.Configuration
 import net.controlfix.cmptemplate.app.ads.AdMobNetwork
@@ -75,4 +86,11 @@ fun androidHostModule(context: Context) = module {
     single<AdsSdk> { GoogleAdsSdk(testDevice = BuildConfig.DEBUG) }
     single { AdsController(get()) }
     single<AdNetwork> { AdMobNetwork(get(), BuildConfig.ADMOB_UNIT) }
+    // Google Drive encrypted backup (skills/drive-backup).
+    single(createdAtStart = true) { ActivityHolder(context.applicationContext as Application) }
+    single<BackupCrypto> { JcaBackupCrypto() }
+    single<BiometricVault> { AndroidBiometricVault(context, get()) }
+    single { AndroidDriveAuth(context) } bind DriveAuth::class
+    single { SettingsBackupContributor(get(), get(), get()) } bind BackupContributor::class
+    includes(driveBackupModule())
 }

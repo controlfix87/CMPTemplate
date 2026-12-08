@@ -21,6 +21,7 @@ import net.controlfix.cmptemplate.feature.update.ui.UpdateCard
 import net.controlfix.cmptemplate.feature.update.ui.UpdateViewModel
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -65,7 +66,11 @@ import net.controlfix.cmptemplate.feature.onboarding.navigation.onboardingEntrie
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
+import net.controlfix.cmptemplate.feature.backup.data.DriveBackupRepository
+import net.controlfix.cmptemplate.feature.backup.ui.DriveBackupSection
+import net.controlfix.cmptemplate.feature.backup.ui.DriveBackupViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -207,6 +212,8 @@ private fun WithFeatures(content: @Composable () -> Unit) {
     val updateState by updates.state.collectAsStateWithLifecycle()
     val statsState by stats.state.collectAsStateWithLifecycle()
     val network: AdNetwork = koinInject()
+    val koin = getKoin()
+    val driveBackup = remember { koin.getOrNull<DriveBackupRepository>() != null }
     val bannerStats: BannerStats = koinInject()
     var chooser by rememberSaveable { mutableStateOf(false) }
     var celebrate by rememberSaveable { mutableStateOf(false) }
@@ -228,6 +235,16 @@ private fun WithFeatures(content: @Composable () -> Unit) {
         settingsAds = { AdsSettings(adsState, adsViewModel::setLevel, onRemoveAds = { chooser = true }) },
         settingsPrivacy = { if (statsState.offered) UsageStatsSwitch(statsState, stats::setEnabled) },
         aboutExtra = { InstallIdLine(adsState) },
+        // Only hosts that bind DriveAuth/BiometricVault (Android, iOS) get the Drive backup card; desktop has none.
+        settingsBackup = if (driveBackup) {
+            {
+                val drive: DriveBackupViewModel = koinViewModel()
+                val driveState by drive.state.collectAsStateWithLifecycle()
+                DriveBackupSection(driveState, drive)
+            }
+        } else {
+            null
+        },
     )
     CompositionLocalProvider(LocalAds provides ads, LocalAppSlots provides slots, content = content)
     if (chooser) {

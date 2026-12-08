@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- የGoogle Drive ምትኬ (skills/drive-backup) -->
+    <string name="drive_backup_title">የGoogle Drive ምትኬ</string>
+    <string name="drive_backup_body">የመተግበሪያውን ውሂብ በGoogle Drive ውስጥ ወዳለ የተደበቀ አቃፊ በይለፍ ቃልዎ ተመስጥሮ ያስቀምጡ። አቃፊውን የሚያየው ይህ መተግበሪያ ብቻ ነው፤ ያለ የይለፍ ቃልዎ ማንም ምትኬውን ማንበብ አይችልም፣ እኛም ሆንን Google።</string>
+    <string name="drive_backup_connect">Google Driveን ያገናኙ</string>
+    <string name="drive_backup_found">በGoogle Driveዎ ውስጥ የተገኙ ምትኬዎች፦</string>
+    <string name="drive_backup_setup">ምትኬን ያዋቅሩ</string>
+    <string name="drive_backup_setup_new">በምትኩ አዲስ ምትኬ ይጀምሩ</string>
+    <string name="drive_backup_setup_replaces">በGoogle Driveዎ ውስጥ ያሉት ምትኬዎች ከመጀመሪያው አዲስ ምትኬ በኋላ ይሰረዛሉ።</string>
+    <string name="drive_backup_last">የመጨረሻ ምትኬ፦ %1$s</string>
+    <string name="drive_backup_never">እስካሁን ምንም ምትኬ የለም።</string>
+    <string name="drive_backup_now">አሁን ምትኬ ያስቀምጡ</string>
+    <string name="drive_backup_show">ምትኬዎችን አሳይ</string>
+    <string name="drive_backup_restore">ወደነበረበት መልስ</string>
+    <string name="drive_backup_restore_confirm">ይህን ምትኬ ወደነበረበት ይመልሱ? በዚህ መሣሪያ ላይ ያለውን የመተግበሪያ ውሂብ ይተካል።</string>
+    <string name="drive_backup_biometric">በጣት አሻራ ወይም በፊት ይክፈቱ</string>
+    <string name="drive_backup_change_password">የይለፍ ቃል ይቀይሩ</string>
+    <string name="drive_backup_start_over">እንደገና ይጀምሩ</string>
+    <string name="drive_backup_start_over_confirm">በአዲስ የይለፍ ቃል እንደገና ይጀምሩ? ያሉት ምትኬዎች ከመጀመሪያው አዲስ ምትኬ በኋላ ይሰረዛሉ።</string>
+    <string name="drive_backup_disconnect">ያላቅቁ</string>
+    <string name="drive_backup_disconnect_confirm">Google Driveን ያላቅቁ? ምትኬ ማስቀመጥ ይቆማል። በDriveዎ ውስጥ ያሉት ምትኬዎች እዚያው ይቀራሉ።</string>
+    <string name="drive_backup_password_title">የምትኬ የይለፍ ቃል</string>
+    <string name="drive_backup_password">የይለፍ ቃል</string>
+    <string name="drive_backup_new_password">አዲስ የይለፍ ቃል</string>
+    <string name="drive_backup_repeat_password">የይለፍ ቃሉን ይድገሙ</string>
+    <string name="drive_backup_password_rule">ቢያንስ %1$d ቁምፊዎች። የሚያስታውሱት ዓረፍተ ነገር ጥሩ የይለፍ ቃል ነው።</string>
+    <string name="drive_backup_no_recovery">ተረድቻለሁ፦ ይህን የይለፍ ቃል ከረሳሁ ምትኬዎቼ ሊከፈቱ አይችሉም። ማንም ሊመልሰው አይችልም።</string>
+    <string name="drive_backup_ok">እሺ</string>
+    <string name="drive_backup_cancel">ይቅር</string>
+    <string name="drive_backup_done">ምትኬው በGoogle Drive ተቀምጧል።</string>
+    <string name="drive_backup_restored">ምትኬው ተመልሷል።</string>
+    <string name="drive_backup_password_changed">የይለፍ ቃሉ ተቀይሯል። የቆዩ ምትኬዎች ተተክተዋል።</string>
+    <string name="drive_backup_biometric_on">በጣት አሻራ ወይም በፊት መክፈት በርቷል።</string>
+    <string name="drive_backup_err_password">የተሳሳተ የይለፍ ቃል፣ ወይም ምትኬው ተበላሽቷል።</string>
+    <string name="drive_backup_err_biometric_changed">የጣት አሻራዎ ወይም የፊት ውሂብዎ ስለተቀየረ ባዮሜትሪክ መክፈት ጠፍቷል። የይለፍ ቃልዎን ያስገቡ።</string>
+    <string name="drive_backup_err_needs_password">የምትኬውን የይለፍ ቃል ያስገቡ።</string>
+    <string name="drive_backup_err_not_connected">Google Drive አልተገናኘም። ያገናኙትና እንደገና ይሞክሩ።</string>
+    <string name="drive_backup_err_offline">ግንኙነት የለም። መስመር ላይ ሲሆኑ እንደገና ይሞክሩ።</string>
+    <string name="drive_backup_err_full">Google Driveዎ ሞልቷል። ቦታ ያስለቅቁና እንደገና ይሞክሩ።</string>
+    <string name="drive_backup_err_too_large">ምትኬው በጣም ትልቅ ነው።</string>
+    <string name="drive_backup_err_newer">ይህ ምትኬ የተሠራው በአዲስ የመተግበሪያው ስሪት ነው። መጀመሪያ መተግበሪያውን ያዘምኑ።</string>
+    <string name="drive_backup_err_not_valid">ይህ ምትኬ ለዚህ መተግበሪያ አይስማማም እና አልተመለሰም። ምንም አልተቀየረም።</string>
+    <string name="drive_backup_err_failed">የሆነ ችግር ተፈጥሯል። ምንም አልተቀየረም።</string>
+    <string name="drive_backup_prompt_title">የምትኬ ቁልፍ</string>
+    <string name="drive_backup_prompt_subtitle">የምትኬ ቁልፉን ለመክፈት እርስዎ መሆንዎን ያረጋግጡ</string>
+    <string name="drive_backup_prompt_cancel">የይለፍ ቃል ይጠቀሙ</string>
+</resources>

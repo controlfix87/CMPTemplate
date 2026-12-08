@@ -27,6 +27,8 @@ class AppSlots(
     val settingsUpdates: @Composable () -> Unit = {},
     val settingsAds: @Composable () -> Unit = {},
     val settingsPrivacy: @Composable () -> Unit = {},
+    /** Google Drive backup (skills/drive-backup), in its own card under the settings-file backup; null = none. */
+    val settingsBackup: (@Composable () -> Unit)? = null,
     /** At the end of the About sheet. */
     val aboutExtra: @Composable () -> Unit = {},
 )

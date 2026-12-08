@@ -1,4 +1,6 @@
 [versions]
+androidx-biometric = "1.1.0"
+play-services-auth = "22.0.0"
 # Pinned to the exact versions proven together on this host by eizeseret/freestore
 # (2026-09-16). Bump deliberately, one library at a time, not as a block.
 kotlin = "2.4.10"
@@ -51,6 +53,8 @@ android-minSdk = "28"
 android-targetSdk = "37"
 
 [libraries]
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "androidx-biometric" }
+play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "play-services-auth" }
 # System back (Android back gesture/button, desktop Esc) from common code.
 compose-ui-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "cmp" }
 androidx-compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "androidx-compose-ui" }

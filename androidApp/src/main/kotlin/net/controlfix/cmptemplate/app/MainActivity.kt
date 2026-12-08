@@ -4,7 +4,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
 import android.os.SystemClock
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
+import net.controlfix.cmptemplate.app.backup.AndroidDriveAuth
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,18 +26,20 @@ import org.koin.android.ext.android.inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     /** False until [App] draws its first real screen; holds the system splash until then. */
     private var firstScreenReady = false
 
     private val updateFlow: UpdateFlowLauncher by inject()
     private val settingsFiles: AndroidSettingsFiles by inject()
+    private val driveAuth: AndroidDriveAuth by inject()
 
     // Registered while the activity is built, so a result also reaches a recreated one.
     private val updateLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { updateFlow.onResult(it.resultCode) }
     private val createFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { settingsFiles.onResult(it) }
     private val openFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { settingsFiles.onResult(it) }
+    private val driveConsent = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { driveAuth.onResult(it) }
 
     /**
      * Forces this Activity's resources onto the chosen language, so `resources.getString`, date and
@@ -99,6 +102,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         updateFlow.attach(updateLauncher)
         settingsFiles.attach(createFile, openFile)
+        driveAuth.attach(driveConsent)
         // Keep the splash up while the settings (theme, onboarding) are read, so the first frame is
         // the right screen in the right theme, not an empty background. Checked before every frame
         // on the main thread, so a plain field is enough. Never hold it for network or other slow work.

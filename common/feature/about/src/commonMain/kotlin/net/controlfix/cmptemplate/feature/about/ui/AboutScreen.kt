@@ -256,6 +256,7 @@ private fun MoreSections(backup: BackupState, onExport: () -> Unit, onRestore: (
     slots.settingsAds()
     slots.settingsPrivacy()
     if (backup.supported) SectionCard { BackupSection(backup, onExport, onRestore) }
+    slots.settingsBackup?.let { drive -> SectionCard { drive() } }
 }
 
 /** Only where the law requires it (the ads feature says so): reopens the consent form. */

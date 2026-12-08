@@ -6,11 +6,18 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
+packages:
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: 8.0.0
 targets:
   CMPTemplate:
     type: application
     platform: iOS
     sources: [Sources]
+    dependencies:
+      - package: GoogleSignIn
+        product: GoogleSignIn
     info:
       path: Sources/Info.plist
       properties:
@@ -20,7 +27,12 @@ targets:
         # The languages the app ships (see docs/LOCALIZATION.md). The strings live in Compose
         # Resources, not in .lproj folders, so they are declared here. Not yet run on iOS
         # (docs/LOCALIZATION.md, iOS).
-        CFBundleLocalizations: [en, he, ru, fr, es]
+        CFBundleLocalizations: [en, he, ru, fr, es, am]
+        # Google Drive backup (skills/drive-backup): the app's own iOS OAuth client (placeholder until the owner makes it).
+        GIDClientID: REPLACE_ME.apps.googleusercontent.com
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [com.googleusercontent.apps.REPLACE_ME]
+        NSFaceIDUsageDescription: Face ID opens your backup key, so you do not have to type the backup password.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: net.controlfix.cmptemplate
