@@ -1,6 +1,6 @@
 package net.controlfix.cmptemplate.core.designsystem.components
 
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,6 +27,8 @@ import net.controlfix.cmptemplate.core.designsystem.generated.resources.theme_sy
 import net.controlfix.cmptemplate.core.designsystem.i18n.AppLocale
 import org.jetbrains.compose.resources.stringResource
 
+private val LanguageCardMinWidth = 76.dp
+
 /**
  * Language as flag cards. Same component in onboarding and About, so the two cannot drift.
  * Languages show as autonyms (never translated): see LanguagePickerDialog.
@@ -35,15 +37,18 @@ import org.jetbrains.compose.resources.stringResource
 fun LanguageChoices(current: AppLocale, onSelect: (AppLocale) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionLabel(stringResource(Res.string.language), AppIcons.Language)
-        ChoiceRows {
-            AppLocale.entries.forEach { locale ->
-                OptionCard(
-                    selected = locale == current,
-                    label = locale.displayName,
-                    onClick = { if (locale != current) onSelect(locale) },
-                    // Wide enough for the longest name: five languages take two rows on a phone.
-                    modifier = Modifier.weight(1f).widthIn(min = 92.dp).testTag("language_${locale.code}"),
-                ) { Text(locale.flag, fontSize = 26.sp, modifier = Modifier.clearAndSetSemantics {}) }
+        // All five side by side only where each name still fits on one line; otherwise three and two.
+        BoxWithConstraints {
+            val count = AppLocale.entries.size
+            ChoiceRows(perRow = if (maxWidth >= LanguageCardMinWidth * count + 8.dp * (count - 1)) count else 3) {
+                AppLocale.entries.forEach { locale ->
+                    OptionCard(
+                        selected = locale == current,
+                        label = locale.displayName,
+                        onClick = { if (locale != current) onSelect(locale) },
+                        modifier = Modifier.weight(1f).testTag("language_${locale.code}"),
+                    ) { Text(locale.flag, fontSize = 26.sp, modifier = Modifier.clearAndSetSemantics {}) }
+                }
             }
         }
     }
@@ -55,12 +60,12 @@ fun LanguageChoices(current: AppLocale, onSelect: (AppLocale) -> Unit, modifier:
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChoiceRows(content: @Composable FlowRowScope.() -> Unit) {
+private fun ChoiceRows(perRow: Int = Int.MAX_VALUE, content: @Composable FlowRowScope.() -> Unit) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.5f) 2 else Int.MAX_VALUE,
+        maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.5f) 2 else perRow,
         content = content,
     )
 }
