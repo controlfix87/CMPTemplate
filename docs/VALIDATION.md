@@ -143,6 +143,15 @@ a Gradle build of a generated project (CI defines it), and a live report to repo
 - Still not executed: the iOS app on a simulator, API 35/37 device lanes, a live report to
   reports.controlfix.net.
 
+## AdMob on by default — 2026-12-08 (146b8a7)
+
+- Mac lane, one run: the same tasks and flags as the 10d09bd run below — **BUILD SUCCESSFUL**, 336 tests, 0 failed.
+- `python3 scripts/check_project.py` and the 20 script tests pass on Linux.
+- Device: Android 9 emulator (`mac-phone-small`), `am instrument` — **OK (3 tests)**, no crash. With no server answer
+  the app asked Google's consent service, so the ad place is reached by default.
+- Not executed: a loaded ad. This emulator's network resolves Google's ad hosts to localhost, so Settings showed
+  only the reserved, empty ad space.
+
 ## net.controlfix packages, gates, ads, Play features — 2026-12-08 (up to 10d09bd)
 
 - Mac lane at 10d09bd, one run: `:common:core:model:allTests :common:core:common:allTests testAndroidHostTest
