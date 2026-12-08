@@ -10,7 +10,6 @@ import net.controlfix.cmptemplate.core.common.Analytics
 import net.controlfix.cmptemplate.core.common.NoAnalytics
 import net.controlfix.cmptemplate.core.designsystem.components.AppSlots
 import net.controlfix.cmptemplate.core.designsystem.components.LocalAppSlots
-import net.controlfix.cmptemplate.core.designsystem.components.SectionCard
 import net.controlfix.cmptemplate.core.model.AdLevel
 import net.controlfix.cmptemplate.feature.ads.ui.AdsSettings
 import net.controlfix.cmptemplate.feature.ads.ui.InstallIdLine
@@ -225,13 +224,9 @@ private fun WithFeatures(content: @Composable () -> Unit) {
     )
     val slots = AppSlots(
         homeBanner = { modifier -> UpdateBanner(updateState, updates::update, updates::restart, modifier) },
-        settingsUpdates = {
-            if (updateState.supported) {
-                SectionCard { UpdateCard(updateState, updates::setAutoCheck, updates::check, updates::update, updates::restart, updates::openStore) }
-            }
-        },
-        settingsAds = { SectionCard { AdsSettings(adsState, adsViewModel::setLevel, onRemoveAds = { chooser = true }) } },
-        settingsPrivacy = { if (statsState.offered) SectionCard { UsageStatsSwitch(statsState, stats::setEnabled) } },
+        settingsUpdates = { UpdateCard(updateState, updates::setAutoCheck, updates::check, updates::update, updates::restart, updates::openStore) },
+        settingsAds = { AdsSettings(adsState, adsViewModel::setLevel, onRemoveAds = { chooser = true }) },
+        settingsPrivacy = { if (statsState.offered) UsageStatsSwitch(statsState, stats::setEnabled) },
         aboutExtra = { InstallIdLine(adsState) },
     )
     CompositionLocalProvider(LocalAds provides ads, LocalAppSlots provides slots, content = content)

@@ -3,6 +3,7 @@ package net.controlfix.cmptemplate.app
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -101,7 +102,10 @@ class MainActivity : ComponentActivity() {
         // Keep the splash up while the settings (theme, onboarding) are read, so the first frame is
         // the right screen in the right theme, not an empty background. Checked before every frame
         // on the main thread, so a plain field is enough. Never hold it for network or other slow work.
-        splashScreen.setKeepOnScreenCondition { !firstScreenReady }
+        // The limit matters: a held splash keeps the window from ever going idle, and a device test, which
+        // draws the first screen only after the activity has started, would then wait forever.
+        val splashLimit = SystemClock.uptimeMillis() + SPLASH_LIMIT_MS
+        splashScreen.setKeepOnScreenCondition { !firstScreenReady && SystemClock.uptimeMillis() < splashLimit }
         enableEdgeToEdge()
         setContent {
             val fold by remember { foldingStates() }.collectAsStateWithLifecycle(FoldingState.None)
@@ -109,5 +113,9 @@ class MainActivity : ComponentActivity() {
                 App(onFirstScreenReady = { firstScreenReady = true })
             }
         }
+    }
+
+    private companion object {
+        const val SPLASH_LIMIT_MS = 3_000L
     }
 }
