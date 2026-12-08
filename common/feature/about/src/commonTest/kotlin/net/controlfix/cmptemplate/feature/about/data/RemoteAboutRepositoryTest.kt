@@ -63,7 +63,7 @@ class RemoteAboutRepositoryTest {
         assertNull(repo.about("en").first()) // one copy per language
     }
 
-    @Test fun `at most every 30 minutes, then a conditional request; 304 keeps the copy`() = runTest {
+    @Test fun `at most every 30 minutes, then a conditional request, and 304 keeps the copy`() = runTest {
         repo.refresh("en")
         repo.refresh("en")
         assertEquals(1, server.requests.size)
@@ -87,7 +87,7 @@ class RemoteAboutRepositoryTest {
         }
     }
 
-    @Test fun `no cache and no server: nothing, so the built-in texts show`() = runTest {
+    @Test fun `no cache and no server means nothing, so the built-in texts show`() = runTest {
         server.status = HttpStatusCode.ServiceUnavailable
         repo.refresh("en")
         assertNull(repo.about("en").first())

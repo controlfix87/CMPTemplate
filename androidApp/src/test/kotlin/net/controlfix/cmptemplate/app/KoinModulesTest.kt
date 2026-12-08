@@ -19,7 +19,10 @@ import net.controlfix.cmptemplate.feature.onboarding.ui.OnboardingViewModel // [
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
+import java.io.File
+import kotlin.io.path.createTempDirectory
 import org.koin.dsl.module
 
 class KoinModulesTest {
@@ -51,8 +54,10 @@ class KoinModulesTest {
         } finally { app.close() }
     }
 
-    /** Host-only bindings replaced by fakes: Context-backed stores (DataStore, language) and AppInfo. */
+    /** Host-only bindings replaced by fakes: the Context-backed settings path and language store, and AppInfo. */
     private val hostFakes = module {
+        // Every DataStore file sits next to this one, so no Context is needed to build the graph.
+        single(named("userPreferencesPath")) { File(createTempDirectory("koin").toFile(), "settings.preferences_pb").absolutePath }
         single<UserPreferencesRepository> { InMemoryUserPreferences() }
         single<LocaleStore> { object : LocaleStore { override fun read(): String? = null; override fun write(code: String) = Unit } }
         single<Diagnostics> { NoDiagnostics }

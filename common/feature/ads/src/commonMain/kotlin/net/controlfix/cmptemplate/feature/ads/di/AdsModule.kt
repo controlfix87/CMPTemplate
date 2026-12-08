@@ -3,7 +3,7 @@ package net.controlfix.cmptemplate.feature.ads.di
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import net.controlfix.cmptemplate.core.common.DefaultDispatcherProvider

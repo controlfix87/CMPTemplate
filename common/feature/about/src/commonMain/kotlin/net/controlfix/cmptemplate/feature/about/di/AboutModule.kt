@@ -23,7 +23,7 @@ val featureAboutModule = module {
     includes(diagnosticsModule())
     single<HttpClient>(ReportsClient) { createHttpClient(ControlFixLinks.REPORTS_BASE) } onClose { it?.close() }
     single<ReportSender> { HttpReportSender(get(ReportsClient), get(), get()) }
-    single<AboutRepository> { RemoteAboutRepository(get(), get(), get(), clock = { kotlinx.datetime.Clock.System.now().toEpochMilliseconds() }) }
+    single<AboutRepository> { RemoteAboutRepository(get(), get(), get(), clock = { kotlin.time.Clock.System.now().toEpochMilliseconds() }) }
     viewModelOf(::AboutViewModel)
     viewModel { FeedbackViewModel(get(), get(), get(), get()) }
 }
