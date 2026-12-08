@@ -187,15 +187,15 @@ class ScreenshotTest {
 
     @Test @Config(qualifiers = FOLD) fun aboutFold() = shot("about_fold") { AboutContent() }
 
-    @Test fun aboutSheet() = shot("about_sheet_dark") { AboutSheetContent(app, LocalUriHandler.current) }
+    @Test fun aboutSheet() = shot("about_sheet_dark") { InSheet { AboutSheetContent(app, LocalUriHandler.current) } }
 
-    @Test fun aboutSheetLight() = shot("about_sheet_light", dark = false) { AboutSheetContent(app, LocalUriHandler.current) }
+    @Test fun aboutSheetLight() = shot("about_sheet_light", dark = false) { InSheet { AboutSheetContent(app, LocalUriHandler.current) } }
 
     // Content set by the owner on the config server (GET /v1/about): replaces the built-in texts field by field.
-    @Test fun aboutSheetRemote() = shot("about_sheet_remote_light", dark = false) { AboutSheetContent(app, LocalUriHandler.current, remoteAbout(english = true)) }
+    @Test fun aboutSheetRemote() = shot("about_sheet_remote_light", dark = false) { InSheet { AboutSheetContent(app, LocalUriHandler.current, remoteAbout(english = true)) } }
 
     @Test fun aboutSheetRemoteHebrew() = shot("about_sheet_remote_he_dark") {
-        AppLocaleProvider(AppLocale.Hebrew) { AboutSheetContent(app, LocalUriHandler.current, remoteAbout(english = false)) }
+        AppLocaleProvider(AppLocale.Hebrew) { InSheet { AboutSheetContent(app, LocalUriHandler.current, remoteAbout(english = false)) } }
     }
 
     // The feedback popup is a dialog window: capture the whole screen, not the compose root.
@@ -309,11 +309,8 @@ class ScreenshotTest {
         AppLocaleProvider(AppLocale.Hebrew) { SettingsWithFeatures() }
     }
 
-    /** The chooser as it sits in its bottom sheet. */
     @Composable
-    private fun RemoveAdsInSheet() = Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        RemoveAdsContent(adFree, onBuy = {}, onRetry = {}, onClose = {})
-    }
+    private fun RemoveAdsInSheet() = InSheet { RemoveAdsContent(adFree, onBuy = {}, onRetry = {}, onClose = {}) }
 
     @Test fun removeAds() = shot("remove_ads_light", dark = false) { RemoveAdsInSheet() }
 
@@ -335,6 +332,10 @@ class ScreenshotTest {
 
     @Test fun featureTourHebrew() = shot("tour_he_light", dark = false) { AppLocaleProvider(AppLocale.Hebrew) { FeatureTour(onDone = {}) } } // [onboarding]
     // endregion
+
+    /** Content as it sits in its bottom sheet. */
+    @Composable
+    private fun InSheet(content: @Composable () -> Unit) = Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, content = content)
 
     private fun remoteAbout(english: Boolean) = if (english) {
         AboutInfo(tagline = "Tech • Mobile • Web • Server", body = "Locks distracting apps until you are done. Changed on the server, no update needed.", madeBy = "Made by", websiteLabel = "Our website", emailLabel = "Write to us")
