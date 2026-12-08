@@ -148,6 +148,10 @@ def hardening(root):
         errors.append(f'{gradle}: release must keep R8 on (isMinifyEnabled = true)')
     if 'isDebuggable = true' in build:
         errors.append(f'{gradle}: no build type sets isDebuggable = true')
+    if not release or 'buildConfigField("boolean", "PLAY_ONLY", "$playOnly")' not in release.group(1):
+        errors.append(f'{gradle}: release must keep the Play-only check (PLAY_ONLY)')
+    if 'check(!refuse) { "Release without signing.certs and play.licenceKey' not in build:
+        errors.append(f'{gradle}: a release without signing.certs and play.licenceKey must be refused')
     android = '{http://schemas.android.com/apk/res/android}'
     manifest = root / 'androidApp/src/main/AndroidManifest.xml'
     application = ET.parse(manifest).getroot().find('application')
@@ -161,6 +165,9 @@ def hardening(root):
             errors.append(f'{manifest}: android:{name} is missing')
     if application.get(android + 'debuggable'):
         errors.append(f'{manifest}: never set android:debuggable')
+    meta = {node.get(android + 'name'): node.get(android + 'value') for node in application.findall('meta-data')}
+    if meta.get('firebase_analytics_collection_enabled') != 'false':
+        errors.append(f'{manifest}: usage statistics must start off (firebase_analytics_collection_enabled "false")')
     for node in application:
         if node.get(android + 'exported') != 'true':
             continue

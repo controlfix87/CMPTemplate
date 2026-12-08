@@ -1,5 +1,8 @@
 package net.controlfix.cmptemplate.feature.ads.ui
 
+import net.controlfix.cmptemplate.core.model.BannerLocations
+import net.controlfix.cmptemplate.core.model.AdLevel
+import net.controlfix.cmptemplate.core.model.AdFreeState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import net.controlfix.cmptemplate.core.model.AdAudience
@@ -38,5 +41,18 @@ class PlaceContentTest {
         assertEquals(PlaceContent.Network, content("settings.bottom", AdAudience.MINOR, placements))
         val safe = banner("settings.bottom", allAges = true)
         assertEquals(PlaceContent.Own(safe), content("settings.bottom", AdAudience.MINOR, AdPlacements(listOf(safe))))
+    }
+
+    @Test fun `ad level off, ads removed or not known yet leave every place empty`() {
+        val placements = AdPlacements(admob = setOf(BannerLocations.SETTINGS_BOTTOM))
+        val adult = AdsState(AdAudience.ADULT, placements)
+        assertEquals(PlaceContent.Network, placeContent(BannerLocations.SETTINGS_BOTTOM, adult))
+        for (state in listOf(
+            adult.copy(level = AdLevel.OFF),
+            adult.copy(adFree = AdFreeState(supporter = true)),
+            adult.copy(adFree = AdFreeState(loading = true)),
+        )) {
+            assertEquals(PlaceContent.None, placeContent(BannerLocations.SETTINGS_BOTTOM, state))
+        }
     }
 }

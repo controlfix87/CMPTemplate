@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.compose.AsyncImage
 import net.controlfix.cmptemplate.core.designsystem.components.ContentMaxWidth
 import net.controlfix.cmptemplate.core.model.AdMode
+import net.controlfix.cmptemplate.core.model.AdVisibility
 import net.controlfix.cmptemplate.core.model.AgeGate
 import net.controlfix.cmptemplate.core.model.BannerLocations
 import net.controlfix.cmptemplate.core.model.BannerStats
@@ -51,13 +52,15 @@ sealed interface PlaceContent {
 }
 
 /**
- * The age gate comes first: not answered = nothing; a minor = one place per screen. Then the owner's live banner
+ * The age gate comes first: not answered = nothing; a minor = one place per screen. Then the user's own choice (ad
+ * level, or ads removed). Then the owner's live banner
  * (for a minor only one allowed for all ages), else the ad network where the server allows it.
  */
 fun placeContent(location: String, state: AdsState): PlaceContent {
     val mode = AgeGate.adMode(state.audience)
     if (mode == AdMode.NONE) return PlaceContent.None
     if (mode == AdMode.CHILD_SAFE && location !in BannerLocations.ONE_PER_SCREEN) return PlaceContent.None
+    if (state.adFree.loading || !AdVisibility.shows(state.level, state.adFree.supporter, location)) return PlaceContent.None
     val own = state.placements.banners.firstOrNull {
         it.location == location && AgeGate.ownBannerAllowed(state.audience, OWN_BANNERS_FOR_NON_ADULTS, it.allAges, it.link)
     }

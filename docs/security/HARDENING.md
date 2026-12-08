@@ -18,12 +18,25 @@ weakened.
 | HTTPS-only HTTP client; server answers checked field by field | `core:network`, repositories | tests |
 | No secrets in the app; reports redacted on the device | `feature:about` | tests |
 | No ads SDK call before the age screen is answered | `AdsController` | tests |
+| A release runs only as a Google Play install: installer, pinned signing certificate, server answer | `play/PlayInstallCheck.kt`, `GenuineInstallPolicy` | yes + tests |
+| A release without `signing.certs` and `play.licenceKey` is refused | `androidApp/build.gradle.kts` | yes |
+| Ad removal only with a lease the server signed after checking the purchase with Google and Play Integrity | `billing/`, ControlFix worker | tests |
+| Usage statistics off until an adult switches them on | manifest, `UsageStats.kt` | yes |
+| A restored settings file is size-capped, checked field by field and never grants anything | `SettingsBackupCodec` | tests |
+
+The Play-only check refuses every other install of a release build, also FreeStore and sideload. For a test build
+that is never published: `-Pallow.sideload=true` (and `-Pallow.unpinned=true`). A product that is also given out
+outside Google Play has to drop the check. It is on the device, so a patched app can remove it.
 
 The minimum-version block is not a security control: a patched app skips any check on the device. What must really
 be refused to old or modified copies is refused by a server (hub skill `server-entitlement`).
 
 ## Owner steps (Play Console)
 
-- Play App Signing.
+- Play App Signing. Put the app signing certificate's SHA-256 (base64url, no padding) in `signing.certs` and the
+  licence key (Monetisation setup) in `play.licenceKey`; both are public and may be committed in `gradle.properties`.
 - Protected with Play, Automatic protection: on, and test the build delivered by the internal track.
-- Add a purchase ("Remove ads") only with server verification and Play Integrity (`server-entitlement`).
+- Remove ads: create the one-time products `donate_1`, `donate_2`, `donate_3`, `donate_5`; give the worker's Google
+  service account access to the app; add the app to the worker's `ENTITLEMENT_APPS` (its products, `consumable: true`,
+  certificates) and deploy. Details: hub skill `ads-free`.
+- Test purchases with licence testers only.

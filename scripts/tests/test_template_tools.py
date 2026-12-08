@@ -139,14 +139,20 @@ class TemplateToolsTest(unittest.TestCase):
             original = manifest.read_text()
             for old, new in (('android:allowBackup="false"', 'android:allowBackup="true"'),
                              ('android:usesCleartextTraffic="false"', 'android:usesCleartextTraffic="true"'),
-                             ('</application>', '<receiver android:name=".Open" android:exported="true" /></application>')):
+                             ('</application>', '<receiver android:name=".Open" android:exported="true" /></application>'),
+                             ('"firebase_analytics_collection_enabled" android:value="false"', '"firebase_analytics_collection_enabled" android:value="true"')):
                 with self.subTest(change=new):
                     manifest.write_text(original.replace(old, new))
                     self.assertEqual(1, len(checker.hardening(root)))
             manifest.write_text(original)
             gradle = root / 'androidApp/build.gradle.kts'
-            gradle.write_text(gradle.read_text().replace('isMinifyEnabled = true', 'isMinifyEnabled = false'))
-            self.assertEqual(1, len(checker.hardening(root)))
+            build = gradle.read_text()
+            for old, new in (('isMinifyEnabled = true', 'isMinifyEnabled = false'),
+                             ('"PLAY_ONLY", "$playOnly"', '"PLAY_ONLY", "false"'),
+                             ('check(!refuse) { "Release without', 'check(true) { "Release without')):
+                with self.subTest(change=new):
+                    gradle.write_text(build.replace(old, new))
+                    self.assertEqual(1, len(checker.hardening(root)))
 
     def test_missing_required_locale_fails(self):
         # A language listed in AppLocale with no values-<code>/strings.xml does not fail the build

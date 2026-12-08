@@ -7,6 +7,8 @@ import net.controlfix.cmptemplate.app.ads.AdMobNetwork
 import net.controlfix.cmptemplate.app.ads.AdsController
 import net.controlfix.cmptemplate.app.ads.AdsSdk
 import net.controlfix.cmptemplate.app.ads.GoogleAdsSdk
+import net.controlfix.cmptemplate.app.play.CurrentActivity
+import net.controlfix.cmptemplate.app.play.playModule
 import net.controlfix.cmptemplate.core.designsystem.i18n.AndroidAppLocale
 import net.controlfix.cmptemplate.feature.ads.domain.CountrySignals
 import net.controlfix.cmptemplate.feature.ads.ui.AdNetwork
@@ -38,10 +40,11 @@ class CMPTemplateApplication : Application() {
         // First, so a crash anywhere below is recorded and offered in the report screen next launch.
         CrashRecorder.install(this)
         AndroidAppLocale.apply(this, AndroidAppLocale.savedCode(this))
-        startKoin {
+        val koin = startKoin {
             androidContext(this@CMPTemplateApplication)
             modules(appModules + androidHostModule(this@CMPTemplateApplication))
-        }
+        }.koin
+        registerActivityLifecycleCallbacks(koin.get<CurrentActivity>())
     }
 
     /**
@@ -56,6 +59,7 @@ class CMPTemplateApplication : Application() {
 
 /** What the shared code needs from this host: who the build is (reports file tickets under [AppInfo.id]). */
 fun androidHostModule(context: Context) = module {
+    includes(playModule(context))
     single {
         AppInfo(
             id = context.packageName,

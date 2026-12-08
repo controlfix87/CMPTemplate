@@ -12,6 +12,16 @@ Spanish, and remove what the product does not use.
   sends anonymous per-banner view and tap counts: no identifiers, no personal data.
 - **Google AdMob** (Android, where shown): Google's ads SDK; adults in the EEA and UK are asked for consent first
   and can change it in Settings, "Ad privacy choices".
+- **Removing ads** (Android, optional): payment is handled by Google Play. To check it, the app sends the ControlFix
+  server the purchase token and a Google Play Integrity token; the server keeps what it needs to prove the purchase.
+  The app shows a random install id; if you send it to us, we can switch ads off for that install.
+- **Genuine copy check** (Android): about once a day a Google Play Integrity token goes to the ControlFix server,
+  which answers whether this is the app from Google Play.
+- **Usage statistics** (off unless you switch them on, adults only): Google Analytics for Firebase and one anonymous
+  count a day (app version, whether ads are removed). No advertising id.
+- **Settings backup:** a file you save yourself with your choices (theme, language, ad level, update check). It is
+  not sent anywhere.
 - **Reports:** what you write, device details and, only if you tick the box, the redacted app log.
 
-Play Data safety: add the app's interactions (banner counts, not linked to the user) and what AdMob collects.
+Play Data safety: add the app's interactions (banner counts, not linked to the user), purchase history (Remove ads),
+what AdMob collects and, with Firebase configured, app activity and the app instance id (optional, user choice).

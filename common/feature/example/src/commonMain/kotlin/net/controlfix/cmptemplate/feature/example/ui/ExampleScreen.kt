@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import net.controlfix.cmptemplate.core.designsystem.components.LocalAppSlots
 import net.controlfix.cmptemplate.core.designsystem.components.AdPlace
 import net.controlfix.cmptemplate.core.designsystem.components.AppIcons
 import net.controlfix.cmptemplate.core.model.BannerLocations
@@ -116,6 +117,7 @@ private fun ExampleList(
                 }
             }
         }
+        item(key = "update") { LocalAppSlots.current.homeBanner(Modifier) }
         item(key = "search") {
             OutlinedTextField(
                 value = state.query,

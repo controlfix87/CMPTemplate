@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import net.controlfix.cmptemplate.core.designsystem.components.LocalAppSlots
 import net.controlfix.cmptemplate.core.designsystem.components.AdPlace
 import net.controlfix.cmptemplate.core.model.BannerLocations
 import net.controlfix.cmptemplate.core.designsystem.components.AppIcons
@@ -43,6 +44,7 @@ import net.controlfix.cmptemplate.core.designsystem.generated.resources.Res
 import net.controlfix.cmptemplate.core.designsystem.generated.resources.about_body
 import net.controlfix.cmptemplate.core.designsystem.generated.resources.about_by
 import net.controlfix.cmptemplate.core.designsystem.generated.resources.about_privacy
+import net.controlfix.cmptemplate.core.designsystem.generated.resources.about_terms
 import net.controlfix.cmptemplate.core.designsystem.generated.resources.about_version
 import net.controlfix.cmptemplate.core.designsystem.generated.resources.app_name
 import net.controlfix.cmptemplate.core.designsystem.generated.resources.controlfix_logo_on_dark
@@ -99,6 +101,9 @@ fun AboutSheetContent(app: AppInfo, uriHandler: UriHandler, about: AboutInfo? = 
         TextButton(onClick = { uriHandler.openSafely(a.privacy ?: ControlFixLinks.PRIVACY) }, Modifier.testTag("about_privacy")) {
             Text(a.privacyLabel ?: stringResource(Res.string.about_privacy))
         }
+        TextButton(onClick = { uriHandler.openSafely(ControlFixLinks.TERMS) }, Modifier.testTag("about_terms")) {
+            Text(stringResource(Res.string.about_terms))
+        }
         Text(
             "—  " + (a.madeBy ?: stringResource(Res.string.about_by)) + "  —",
             style = MaterialTheme.typography.titleMedium,
@@ -125,6 +130,7 @@ fun AboutSheetContent(app: AppInfo, uriHandler: UriHandler, about: AboutInfo? = 
                 Text(a.emailLabel ?: email, Modifier.padding(start = 8.dp), maxLines = 1)
             }
         }
+        LocalAppSlots.current.aboutExtra()
     }
 }
 

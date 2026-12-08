@@ -16,6 +16,8 @@ import net.controlfix.cmptemplate.core.network.RemoteConfigClient
 import net.controlfix.cmptemplate.feature.ads.data.BannerAnalytics
 import net.controlfix.cmptemplate.feature.ads.data.DataStoreAgeRepository
 import net.controlfix.cmptemplate.feature.ads.data.RemoteBannerRepository
+import net.controlfix.cmptemplate.feature.ads.domain.AdFreeRepository
+import net.controlfix.cmptemplate.feature.ads.domain.NoPurchases
 import net.controlfix.cmptemplate.feature.ads.domain.AgeRepository
 import net.controlfix.cmptemplate.feature.ads.domain.BannerRepository
 import net.controlfix.cmptemplate.feature.ads.domain.CountrySignals
@@ -40,6 +42,7 @@ val featureAdsModule = module {
     single(AdsScope) { CoroutineScope(SupervisorJob() + DefaultDispatcherProvider.default) } onClose { it?.cancel() }
     single<CountrySignals> { CountrySignals { emptySet() } }
     single<AdNetwork> { NoAdNetwork }
+    single<AdFreeRepository> { NoPurchases }
     single<AgeRepository> {
         DataStoreAgeRepository(get(AgeGateStore), get(), today = {
             val d = Clock.System.todayIn(TimeZone.currentSystemDefault())

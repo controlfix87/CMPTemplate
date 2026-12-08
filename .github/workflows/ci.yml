@@ -32,7 +32,7 @@ jobs:
         run: ./gradlew :androidApp:recordRoborazziDebug :desktopApp:recordRoborazziDesktop
       - name: Verify release shrinking
         run: |
-          ./gradlew :androidApp:assembleRelease -Padmob.allowTestAds=true
+          ./gradlew :androidApp:assembleRelease -Padmob.allowTestAds=true -Pallow.unpinned=true
           python3 scripts/check_apk.py androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
       - uses: actions/upload-artifact@v4
         if: always()

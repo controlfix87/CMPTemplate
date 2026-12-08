@@ -9,6 +9,10 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
+// Usage statistics (Firebase) switch on once google-services.json from the Firebase console is here; it has to
+// list both net.controlfix.<app> and net.controlfix.<app>.debug. Without it the app has no analytics at all.
+if (file("google-services.json").exists()) apply(plugin = libs.plugins.google.services.get().pluginId)
+
 // AGP 9 compiles Kotlin itself for a com.android.application module -- do NOT
 // also apply org.jetbrains.kotlin.android here, that fails the build ("the
 // 'org.jetbrains.kotlin.android' plugin is no longer required for Kotlin
@@ -21,6 +25,13 @@ val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 val testBannerUnit = "ca-app-pub-3940256099942544/9214589741"
 val admobAppId = (findProperty("admob.appId") as String?) ?: testAdmobAppId
 val bannerUnit = (findProperty("admob.unit.banner") as String?) ?: testBannerUnit
+
+// Public values from Play Console (may be committed in gradle.properties). play.licenceKey: Monetisation setup.
+// signing.certs: SHA-256 (base64url) of the app signing certificate, comma separated. Both are needed by a release.
+val playLicenceKey = (findProperty("play.licenceKey") as String?).orEmpty().trim()
+val signingCerts = (findProperty("signing.certs") as String?).orEmpty().trim()
+// Release builds run only as a Google Play install; -Pallow.sideload=true is for a test build that is never published.
+val playOnly = (findProperty("allow.sideload") as String?) != "true"
 
 android {
     bundle {
@@ -41,6 +52,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["admobAppId"] = testAdmobAppId
         buildConfigField("String", "ADMOB_UNIT", "\"$testBannerUnit\"")
+        buildConfigField("String", "PLAY_LICENCE_KEY", "\"$playLicenceKey\"")
+        buildConfigField("String", "SIGNING_CERTS", "\"$signingCerts\"")
+        buildConfigField("boolean", "PLAY_ONLY", "false")
     }
 
     // Only the app's own languages (Hebrew under both codes): library strings in other languages are never shown.
@@ -75,6 +89,7 @@ android {
             isDebuggable = false
             manifestPlaceholders["admobAppId"] = admobAppId
             buildConfigField("String", "ADMOB_UNIT", "\"$bannerUnit\"")
+            buildConfigField("boolean", "PLAY_ONLY", "$playOnly")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -115,6 +130,13 @@ dependencies {
     implementation(project(":common:feature:ads"))
     implementation(libs.play.services.ads)
     implementation(libs.user.messaging.platform)
+    implementation(libs.play.billing)
+    implementation(libs.play.integrity)
+    implementation(libs.play.app.update)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.datastore.preferences)
     implementation(project(":common:feature:onboarding")) // [onboarding]
 
     implementation(compose.runtime)
@@ -152,6 +174,7 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test)
     testImplementation(libs.androidx.test.junit)
     testImplementation(libs.junit4)
+    testImplementation(libs.org.json)
     testRuntimeOnly(libs.junit5.vintage.engine)
 
     androidTestImplementation(libs.androidx.compose.ui.test)
@@ -167,5 +190,15 @@ tasks.matching { it.name.matches(Regex("(assemble|bundle|package)Release")) }.co
     val refuse = refuseTestAds
     doFirst {
         check(!refuse) { "Release ad ids are Google's test ids: set admob.appId and admob.unit.banner (or -Padmob.allowTestAds=true for a build that is never published)." }
+    }
+}
+
+// A release without the pins would silently skip the certificate and purchase signature checks.
+val unpinned = playLicenceKey.isEmpty() || signingCerts.isEmpty()
+val allowUnpinned = (findProperty("allow.unpinned") as String?) == "true"
+tasks.matching { it.name.matches(Regex("(assemble|bundle|package)Release")) }.configureEach {
+    val refuse = unpinned && !allowUnpinned
+    doFirst {
+        check(!refuse) { "Release without signing.certs and play.licenceKey: set both (Play Console), or pass -Pallow.unpinned=true for a build that is never published." }
     }
 }

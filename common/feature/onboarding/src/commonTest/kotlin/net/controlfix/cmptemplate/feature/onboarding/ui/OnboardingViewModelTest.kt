@@ -49,6 +49,15 @@ class OnboardingViewModelTest {
         return vm
     }
 
+    @Test fun `the feature tour shows once, also after recreation`() = runTest {
+        val saved = SavedStateHandle()
+        val vm = model(saved = saved)
+        assertTrue(vm.state.value.tour)
+        vm.onAction(OnboardingAction.TourDone)
+        assertFalse(vm.state.value.tour)
+        assertFalse(model(saved = saved).state.value.tour)
+    }
+
     @Test fun `walks forward and back within bounds`() = runTest {
         val vm = model()
         vm.onAction(OnboardingAction.Back)

@@ -10,4 +10,6 @@ object ControlFixLinks {
     const val REPORTS_BASE = "https://reports.controlfix.net/"
     /** Replace with the product's privacy policy page before release (stores require one). */
     const val PRIVACY = "https://controlfix.net/privacy"
+    /** Replace with the product's terms page before release (docs/TERMS.md is the text to start from). */
+    const val TERMS = "https://controlfix.net/terms"
 }

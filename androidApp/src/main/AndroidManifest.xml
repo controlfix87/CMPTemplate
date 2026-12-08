@@ -16,6 +16,10 @@
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobAppId}" />
         <!-- No measurement before the ads SDK starts, which happens only after the age screen is answered. -->
         <meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT" android:value="true" />
+        <!-- Usage statistics stay off until the user switches them on; no advertising id, no ad personalisation. -->
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
         <!-- Starts on the splash theme; installSplashScreen() switches to postSplashScreenTheme. -->
         <activity android:name=".MainActivity" android:exported="true" android:theme="@style/Theme.CMPTemplate.Starting" android:windowSoftInputMode="adjustResize">
             <intent-filter>

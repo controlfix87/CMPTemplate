@@ -1,6 +1,25 @@
 package net.controlfix.cmptemplate.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import net.controlfix.cmptemplate.core.common.Analytics
+import net.controlfix.cmptemplate.core.common.NoAnalytics
+import net.controlfix.cmptemplate.core.designsystem.components.AppSlots
+import net.controlfix.cmptemplate.core.designsystem.components.LocalAppSlots
+import net.controlfix.cmptemplate.core.designsystem.components.SectionCard
+import net.controlfix.cmptemplate.core.model.AdLevel
+import net.controlfix.cmptemplate.feature.ads.ui.AdsSettings
+import net.controlfix.cmptemplate.feature.ads.ui.InstallIdLine
+import net.controlfix.cmptemplate.feature.ads.ui.RemoveAdsSheet
+import net.controlfix.cmptemplate.feature.ads.ui.SupporterCelebration
+import net.controlfix.cmptemplate.feature.update.ui.NotGenuineScreen
+import net.controlfix.cmptemplate.feature.update.ui.UpdateBanner
+import net.controlfix.cmptemplate.feature.update.ui.UpdateCard
+import net.controlfix.cmptemplate.feature.update.ui.UpdateViewModel
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
@@ -59,7 +78,13 @@ import org.koin.dsl.module
 val appModules = listOf(
     localeModule(),
     dataStoreModule(),
-    module { viewModelOf(::AppViewModel); viewModelOf(::GateViewModel) },
+    module {
+        viewModelOf(::AppViewModel)
+        viewModelOf(::GateViewModel)
+        viewModelOf(::UsageStatsViewModel)
+        // Android binds Firebase over this when the build has a config.
+        single<Analytics> { NoAnalytics }
+    },
     remoteConfigModule,
     featureUpdateModule,
     featureAdsModule,
@@ -133,17 +158,18 @@ fun App(onFirstScreenReady: () -> Unit = {}) {
 
         // Strings and layout direction both come from this one value, so they cannot disagree.
         AppLocaleProvider(locale) {
-            // Order: minimum version, age, then onboarding and the app. A blocked user reaches none of the rest:
+            // Order: genuine install, minimum version, age, then onboarding and the app. A blocked user reaches none of the rest:
             // no screen is composed, so no ad, consent form or banner request starts.
             when (val current = gate) {
                 GateState.Loading -> Unit
+                GateState.NotGenuine -> NotGenuineScreen(onGetGenuine = gateViewModel::getGenuine)
                 is GateState.UpdateRequired -> {
                     val uri = LocalUriHandler.current
                     val info: AppInfo = koinInject()
                     UpdateRequiredScreen(current.current, current.minimum, onUpdate = { openStore(info, uri) })
                 }
                 is GateState.AskAge -> AgeScreen(current.askedAge, gateViewModel::onAge)
-                GateState.Open -> WithAds {
+                GateState.Open -> WithFeatures {
                     NavDisplay(
                         backStack = backStack,
                         onBack = goBack,
@@ -169,20 +195,61 @@ fun App(onFirstScreenReady: () -> Unit = {}) {
     }
 }
 
-/** Provides the ad places to every screen inside, and refreshes the banners on start and on every return. */
+/**
+ * Puts the app-wide features on the screens inside: ad places, the pieces of Settings, home and About that come from
+ * other features, the remove-ads chooser and the thank-you screen. Refreshes on start and on every return.
+ */
 @Composable
-private fun WithAds(content: @Composable () -> Unit) {
-    val viewModel: AdsViewModel = koinViewModel()
-    val state by viewModel.state.collectAsStateWithLifecycle()
+private fun WithFeatures(content: @Composable () -> Unit) {
+    val adsViewModel: AdsViewModel = koinViewModel()
+    val updates: UpdateViewModel = koinViewModel()
+    val stats: UsageStatsViewModel = koinViewModel()
+    val adsState by adsViewModel.state.collectAsStateWithLifecycle()
+    val updateState by updates.state.collectAsStateWithLifecycle()
+    val statsState by stats.state.collectAsStateWithLifecycle()
     val network: AdNetwork = koinInject()
-    val stats: BannerStats = koinInject()
-    LifecycleResumeEffect(viewModel) {
-        viewModel.refresh()
+    val bannerStats: BannerStats = koinInject()
+    var chooser by rememberSaveable { mutableStateOf(false) }
+    var celebrate by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(adsViewModel) {
+        adsViewModel.refresh()
+        updates.onResume()
         onPauseOrDispose { }
     }
+    LaunchedEffect(adsViewModel) { adsViewModel.unlocked.collect { celebrate = true } }
+    // No consent entry while the user has no ads at all.
+    val showsAds = !adsState.adFree.supporter && adsState.level != AdLevel.OFF
     val ads = AdsUi(
-        place = { location, modifier -> AdSlot(state, location, network, stats, modifier) },
-        privacyChoices = network.privacyChoices(),
+        place = { location, modifier -> AdSlot(adsState, location, network, bannerStats, modifier) },
+        privacyChoices = if (showsAds) network.privacyChoices() else null,
     )
-    CompositionLocalProvider(LocalAds provides ads, content = content)
+    val slots = AppSlots(
+        homeBanner = { modifier -> UpdateBanner(updateState, updates::update, updates::restart, modifier) },
+        settingsUpdates = {
+            if (updateState.supported) {
+                SectionCard { UpdateCard(updateState, updates::setAutoCheck, updates::check, updates::update, updates::restart, updates::openStore) }
+            }
+        },
+        settingsAds = { SectionCard { AdsSettings(adsState, adsViewModel::setLevel, onRemoveAds = { chooser = true }) } },
+        settingsPrivacy = { if (statsState.offered) SectionCard { UsageStatsSwitch(statsState, stats::setEnabled) } },
+        aboutExtra = { InstallIdLine(adsState) },
+    )
+    CompositionLocalProvider(LocalAds provides ads, LocalAppSlots provides slots, content = content)
+    if (chooser) {
+        RemoveAdsSheet(
+            adsState.adFree,
+            onBuy = adsViewModel::buy,
+            onRetry = adsViewModel::refresh,
+            onDismiss = { adsViewModel.clearNotice(); chooser = false },
+        )
+    }
+    if (celebrate) {
+        LaunchedEffect(Unit) {
+            delay(CelebrationMillis)
+            celebrate = false
+        }
+        SupporterCelebration(onDismiss = { celebrate = false })
+    }
 }
+
+private const val CelebrationMillis = 5_000L

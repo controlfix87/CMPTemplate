@@ -81,6 +81,10 @@ fun OnboardingRoot(onDone: () -> Unit, viewModel: OnboardingViewModel = koinView
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun OnboardingScreen(state: OnboardingState, onAction: (OnboardingAction) -> Unit) {
+    if (state.tour) {
+        FeatureTour(onDone = { onAction(OnboardingAction.TourDone) })
+        return
+    }
     // System back walks back through the steps (LockdownControl); on the first step it is not taken.
     BackHandler(enabled = state.index > 0) { onAction(OnboardingAction.Back) }
     val titles = OnboardingStep.entries.map {

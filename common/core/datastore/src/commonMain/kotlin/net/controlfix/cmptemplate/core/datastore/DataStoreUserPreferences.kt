@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import net.controlfix.cmptemplate.core.model.AdLevel
 import net.controlfix.cmptemplate.core.model.ThemeMode
 import net.controlfix.cmptemplate.core.model.UserSettings
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +37,9 @@ class DataStoreUserPreferences(private val store: DataStore<Preferences>) : User
             UserSettings(
                 themeMode = ThemeMode.entries.firstOrNull { it.name == p[THEME] } ?: ThemeMode.SYSTEM,
                 onboardingDone = p[ONBOARDING_DONE] ?: false,
+                adLevel = AdLevel.fromSaved(p[AD_LEVEL]),
+                autoCheckUpdates = p[AUTO_UPDATES] ?: true,
+                shareStats = p[SHARE_STATS] ?: false,
             )
         }
         .distinctUntilChanged()
@@ -48,9 +52,24 @@ class DataStoreUserPreferences(private val store: DataStore<Preferences>) : User
         store.edit { it[ONBOARDING_DONE] = done }
     }
 
+    override suspend fun setAdLevel(level: AdLevel) {
+        store.edit { it[AD_LEVEL] = level.name }
+    }
+
+    override suspend fun setAutoCheckUpdates(enabled: Boolean) {
+        store.edit { it[AUTO_UPDATES] = enabled }
+    }
+
+    override suspend fun setShareStats(enabled: Boolean) {
+        store.edit { it[SHARE_STATS] = enabled }
+    }
+
     private companion object {
         // Stored names are the contract with existing installs: rename = migration.
         val THEME = stringPreferencesKey("theme_mode")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
+        val AD_LEVEL = stringPreferencesKey("ad_level")
+        val AUTO_UPDATES = booleanPreferencesKey("auto_check_updates")
+        val SHARE_STATS = booleanPreferencesKey("share_stats")
     }
 }

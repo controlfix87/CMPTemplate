@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.controlfix.cmptemplate.core.designsystem.components.AdPlace
 import net.controlfix.cmptemplate.core.designsystem.components.AppIcons
 import net.controlfix.cmptemplate.core.designsystem.components.LocalAds
+import net.controlfix.cmptemplate.core.designsystem.components.LocalAppSlots
 import net.controlfix.cmptemplate.core.designsystem.generated.resources.ads_privacy_choices
 import net.controlfix.cmptemplate.core.model.BannerLocations
 import net.controlfix.cmptemplate.core.designsystem.components.ContentMaxWidth
@@ -91,6 +92,8 @@ fun AboutRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val feedback by feedbackViewModel.state.collectAsStateWithLifecycle()
+    val backupViewModel: BackupViewModel = koinViewModel()
+    val backup by backupViewModel.state.collectAsStateWithLifecycle()
     AboutScreen(
         app = state.app,
         locale = state.locale,
@@ -105,11 +108,15 @@ fun AboutRoot(
         onRunSetupAgain = onRunSetupAgain?.let { navigate -> { viewModel.onAction(AboutAction.RunSetupAgain); navigate() } },
         about = state.about,
         onAboutShown = { viewModel.onAction(AboutAction.AboutShown) },
+        backup = backup,
+        onExport = backupViewModel::export,
+        onRestore = backupViewModel::restore,
     )
 }
 
 /**
- * Settings: language, theme and (with onboarding) run setup again. Its action bar holds the
+ * Settings: language, theme and (with onboarding) run setup again, then the app's other sections (updates, ads,
+ * privacy, backup). Its action bar holds the
  * feedback menu ("Suggest an idea" / "Report a bug", one popup in two states) and the "i" that
  * opens About as a bottom sheet. Send closes the popup; the outcome is a snackbar here, or the
  * mail app when the reports service cannot be reached.
@@ -131,6 +138,9 @@ fun AboutScreen(
     /** The About sheet's content from the config server; null = the built-in texts. */
     about: AboutInfo? = null,
     onAboutShown: () -> Unit = {},
+    backup: BackupState = BackupState(),
+    onExport: () -> Unit = {},
+    onRestore: () -> Unit = {},
 ) {
     var showAbout by rememberSaveable { mutableStateOf(false) }
     val currentOnAboutShown by rememberUpdatedState(onAboutShown)
@@ -185,13 +195,14 @@ fun AboutScreen(
                             }
                         },
                         second = {
-                            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp)) {
+                            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                 SectionCard {
                                     when (category) {
                                         SettingsCategory.Language -> LanguageChoices(locale, onLocale)
                                         SettingsCategory.Theme -> ThemeChoices(theme, onTheme)
                                     }
                                 }
+                                MoreSections(backup, onExport, onRestore)
                             }
                         },
                         modifier = Modifier.weight(1f),
@@ -218,6 +229,7 @@ fun AboutScreen(
                         }
                         AdPrivacyButton()
                     }
+                    MoreSections(backup, onExport, onRestore)
                     AdPlace(BannerLocations.SETTINGS_BOTTOM)
                 }
             }
@@ -234,6 +246,16 @@ fun AboutScreen(
             onDismiss = { onFeedback(FeedbackAction.Close) },
         )
     }
+}
+
+/** What the app puts on Settings (updates, ads, privacy) and the settings backup, each in its own card. */
+@Composable
+private fun MoreSections(backup: BackupState, onExport: () -> Unit, onRestore: () -> Unit) {
+    val slots = LocalAppSlots.current
+    slots.settingsUpdates()
+    slots.settingsAds()
+    slots.settingsPrivacy()
+    if (backup.supported) SectionCard { BackupSection(backup, onExport, onRestore) }
 }
 
 /** Only where the law requires it (the ads feature says so): reopens the consent form. */

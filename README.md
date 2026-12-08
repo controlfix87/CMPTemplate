@@ -4,7 +4,8 @@ Compose Multiplatform starter. Generated apps are **Android and iOS** (add `--wi
 strings, fonts, icons, theme all in `commonMain`), Navigation 3, Koin, state restoration, tested
 networking, Roborazzi screenshot tests and repeatable project generation. It ships the ControlFix
 branding, a Settings screen with About and an in-app "Suggest an idea / Report a bug" popup wired to the ControlFix reports
-service, and an optional first-run onboarding.
+service, ads with a free ad level and "Remove ads", Play in-app updates, a Play-only check, settings backup, opt-in
+usage statistics, and an optional first-run onboarding with a feature tour.
 Android compiles and targets **Android 17 / API 37**, with **minSdk 28**.
 
 ## Create a project
@@ -59,11 +60,11 @@ no database plugin or schema is imposed on a new app before it needs persistence
 | `common:core:network` | HTTPS Ktor client, timeouts, redacted optional logging, OkHttp/Darwin engines |
 | `common:feature:example` | Repository seam, offline demo, tested HTTP adapter, MVI list/search and detail entries |
 | `common:feature:about` | Settings with the feedback menu and About sheet, two-state feedback popup, `HttpReportSender`, `Redactor`, e-mail fallback, crash recorder + diagnostics per platform |
-| `common:feature:update` | Blocking "Update required" screen below the owner's minimum version (config server) |
-| `common:feature:ads` | Age screen, ad places, the owner's banners with anonymous view/tap counts; `AdNetwork` seam (AdMob in `androidApp`) |
+| `common:feature:update` | Blocking "Update required" screen below the owner's minimum version (config server), in-app update card and banner, the "not from Google Play" screen |
+| `common:feature:ads` | Age screen, ad places, the owner's banners with anonymous view/tap counts, ad level and "Remove ads"; `AdNetwork` and `AdFreeRepository` seams (AdMob and Play Billing in `androidApp`) |
 | `common:feature:onboarding` | **Optional** first-run setup: language + theme, a product step, done |
 | `common:sharedApp` | Shared navigation, serializable keys and production Koin module list; iOS framework |
-| `androidApp` | Android Application/Activity, edge-to-edge, release signing, Robolectric screenshots, device tests |
+| `androidApp` | Android Application/Activity, Google Play (billing, integrity, updates), Firebase, file picker, edge-to-edge, release signing, Robolectric screenshots, device tests |
 | `desktopApp` | Compose Desktop window (JVM) and desktop screenshots |
 | `iosApp` | SwiftUI host and reproducible XcodeGen specification |
 | `build-logic:convention` | `cmptemplate.kmp.pure`, `cmptemplate.kmp.library`, `cmptemplate.cmp.compose`, `cmptemplate.cmp.feature` (Android + desktop + optional iOS targets) |
@@ -121,7 +122,7 @@ the server only for a per-app override; every app gets "All apps".
 
 ## Minimum version, age screen and ads
 
-Start order: splash, minimum version, age screen, onboarding, app.
+Start order: splash, genuine install, minimum version, age screen, onboarding (feature tour first), app.
 
 - **Minimum version:** the owner sets it per app in the ControlFix RemoteConfig admin UI. Older versions see only
   "Update required". Offline, errors and unknown apps are let in; a cached block stays.
@@ -130,14 +131,27 @@ Start order: splash, minimum version, age screen, onboarding, app.
 - **Ad places** (`BannerLocations`): `settings.top`, `settings.bottom`, `detail.bottom`, `about`. A place shows the
   owner's banner, else AdMob only where the server lists it, else nothing. AdMob is Android only; iOS and desktop
   show the owner's banners.
-- Not included: "Remove ads" purchase, Play in-app updates, extra places for wide windows (hub skills
-  `server-entitlement`, `in-app-update`, `remote-banners`).
+- Not included: rewarded ad breaks (hub skill `ads-free`), extra places for wide windows (`remote-banners`).
 
 Release hardening: [docs/security/HARDENING.md](docs/security/HARDENING.md).
 
+## Remove ads, updates, backup, statistics
+
+All Android only (iOS and desktop have the shared defaults that do nothing). Owner steps and privacy points:
+[docs/security/HARDENING.md](docs/security/HARDENING.md), [docs/PRIVACY.md](docs/PRIVACY.md).
+
+- **Ad level** (Settings): normal, few or off, free. **Remove ads:** a one-time Google Play payment in fixed amounts
+  (`donate_1` .. `donate_5`), verified by the ControlFix worker, kept as a signed lease; also grantable by the owner
+  to an install id (VIP). It does not move to a new phone. Hub skill `ads-free`.
+- **Updates:** Play In-App Updates with a Settings card, an automatic-check switch and a home banner.
+- **Play only:** a release build installed any other way shows "get it from Google Play"
+  (`-Pallow.sideload=true` for a test build).
+- **Settings backup:** save and restore the choices as a JSON file through the system file picker.
+- **Usage statistics:** off by default, offered to adults; Firebase only when `androidApp/google-services.json` exists.
+
 ## Onboarding (optional)
 
-`feature:onboarding` opens on a fresh install: a numbered, titled step bar (finished steps tappable),
+`feature:onboarding` opens on a fresh install with a three-page feature tour, then a numbered, titled step bar (finished steps tappable),
 language and theme first as cards, one template product step (`OnboardingStep.APP`, replace it),
 and a done step. Skip is on every step but the last; the step survives language changes, rotation and
 process death. About offers "Run setup again". Generate without it:
@@ -198,7 +212,7 @@ because Android reports Hebrew as `iw` up to API 33 and as `he` from 34.
 
 ```bash
 ./scripts/verify.sh
-./gradlew :androidApp:assembleRelease -Padmob.allowTestAds=true   # real ids for a published build
+./gradlew :androidApp:assembleRelease -Padmob.allowTestAds=true -Pallow.unpinned=true   # real ids and pins for a published build
 # A connected test device/emulator is required:
 ./gradlew :androidApp:connectedDebugAndroidTest
 ```
@@ -212,7 +226,6 @@ Robolectric) and `./gradlew :desktopApp:recordRoborazziDesktop` write PNGs to
 `*/build/outputs/roborazzi/`; `verifyRoborazziDebug` / `verifyRoborazziDesktop` compare with the last
 recording. Look at them after every UI change.
 Do not substitute a bare `./gradlew test`: different module types expose different tasks.
-`core:model` has no behavior tests because it currently contains only a data class.
 
 CI adds APIs 26/35/37 device lanes, a renamed-project build, release shrinking, and a
 macOS shared-framework/Swift-host lane. Workflow definitions are provided; see
@@ -252,7 +265,7 @@ expected transport/status/serialization errors and rethrows cancellation.
 
 For persistence, follow [migration infrastructure](docs/PERSISTENCE.md). Existing apps
 must retain their schema and identity continuity; a template is not a replacement for
-an upgrade plan. Authentication, background scheduling, analytics, billing and database
+an upgrade plan. Authentication, background scheduling and database
 features are deliberately added when a product needs them.
 
 ## Host notes

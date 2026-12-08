@@ -40,6 +40,12 @@ roborazzi = "1.79.0"
 junit4 = "4.13.2"
 
 # Android 17 baseline; keep minSdk independent of targetSdk.
+billing = "9.1.0"
+play-integrity = "1.6.0"
+play-app-update = "2.1.0"
+firebase-bom = "34.18.0"
+google-services = "4.4.4"
+
 android-compileSdk = "37"
 android-minSdk = "28"
 android-targetSdk = "37"
@@ -93,6 +99,15 @@ androidx-navigation-compose = { module = "org.jetbrains.androidx.navigation3:nav
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version = "24.5.0" }
 user-messaging-platform = { module = "com.google.android.ump:user-messaging-platform", version = "3.2.0" }
 
+# --- Google Play (Android): purchases, integrity, in-app updates ---
+play-billing = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
+play-integrity = { module = "com.google.android.play:integrity", version.ref = "play-integrity" }
+play-app-update = { module = "com.google.android.play:app-update", version.ref = "play-app-update" }
+kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
+# --- opt-in usage statistics (Android), active only with androidApp/google-services.json ---
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+
 # --- storage ---
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
@@ -113,6 +128,8 @@ androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "andro
 androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidx-espresso" }
 # Robolectric screenshot tests are JUnit 4; the vintage engine runs them on the JUnit Platform.
 junit4 = { module = "junit:junit", version.ref = "junit4" }
+# The real org.json for plain JVM tests (android.jar only has stubs).
+org-json = { module = "org.json:json", version = "20240303" }
 junit5-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junit5" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
@@ -138,6 +155,7 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "cmp" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room = { id = "androidx.room", version.ref = "room" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
+google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 
 # --- convention plugins defined in :build-logic ---
 cmptemplate-kmp-pure = { id = "cmptemplate.kmp.pure" }

@@ -25,6 +25,8 @@ data class OnboardingState(
     val step: OnboardingStep = OnboardingStep.WELCOME,
     val locale: AppLocale = AppLocale.Default,
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    /** The feature tour shows before the first step. */
+    val tour: Boolean = false,
     /** Set once "done" is stored; the screen then leaves (state, not a one-off event). */
     val finished: Boolean = false,
 ) {
@@ -34,6 +36,8 @@ data class OnboardingState(
 }
 
 sealed interface OnboardingAction {
+    /** The feature tour was finished or skipped. */
+    data object TourDone : OnboardingAction
     data object Next : OnboardingAction
     data object Back : OnboardingAction
     /** Jump back to a finished step (tapping it in the progress bar). Never forward. */
@@ -58,14 +62,18 @@ class OnboardingViewModel(
 ) : ViewModel() {
     private val stepIndex = saved.getStateFlow(KEY_STEP, 0)
     private val finished = MutableStateFlow(false)
+    private val tour = saved.getStateFlow(KEY_TOUR, true)
 
-    val state: StateFlow<OnboardingState> = combine(stepIndex, localeManager.locale, preferences.settings, finished) { i, locale, settings, done ->
-        OnboardingState(stepOf(i), locale, settings.themeMode, done)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OnboardingState(stepOf(stepIndex.value), localeManager.locale.value))
+    private val steps = combine(stepIndex, tour) { i, showTour -> i to showTour }
+
+    val state: StateFlow<OnboardingState> = combine(steps, localeManager.locale, preferences.settings, finished) { (i, showTour), locale, settings, done ->
+        OnboardingState(stepOf(i), locale, settings.themeMode, showTour, done)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OnboardingState(stepOf(stepIndex.value), localeManager.locale.value, tour = tour.value))
 
     fun onAction(action: OnboardingAction) {
         val current = stepIndex.value
         when (action) {
+            OnboardingAction.TourDone -> saved[KEY_TOUR] = false
             OnboardingAction.Next -> saved[KEY_STEP] = (current + 1).coerceAtMost(OnboardingStep.entries.lastIndex)
             OnboardingAction.Back -> saved[KEY_STEP] = (current - 1).coerceAtLeast(0)
             is OnboardingAction.GoTo -> if (action.index in 0 until current) saved[KEY_STEP] = action.index
@@ -82,5 +90,6 @@ class OnboardingViewModel(
 
     private companion object {
         const val KEY_STEP = "onboarding_step"
+        const val KEY_TOUR = "onboarding_tour"
     }
 }

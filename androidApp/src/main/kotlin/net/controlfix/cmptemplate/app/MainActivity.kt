@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -17,6 +18,9 @@ import androidx.window.layout.WindowInfoTracker
 import net.controlfix.cmptemplate.core.designsystem.components.FoldingState
 import net.controlfix.cmptemplate.core.designsystem.components.LocalFoldingState
 import net.controlfix.cmptemplate.core.designsystem.i18n.AndroidAppLocale
+import net.controlfix.cmptemplate.app.play.AndroidSettingsFiles
+import net.controlfix.cmptemplate.app.play.UpdateFlowLauncher
+import org.koin.android.ext.android.inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -24,6 +28,14 @@ class MainActivity : ComponentActivity() {
 
     /** False until [App] draws its first real screen; holds the system splash until then. */
     private var firstScreenReady = false
+
+    private val updateFlow: UpdateFlowLauncher by inject()
+    private val settingsFiles: AndroidSettingsFiles by inject()
+
+    // Registered while the activity is built, so a result also reaches a recreated one.
+    private val updateLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { updateFlow.onResult(it.resultCode) }
+    private val createFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { settingsFiles.onResult(it) }
+    private val openFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { settingsFiles.onResult(it) }
 
     /**
      * Forces this Activity's resources onto the chosen language, so `resources.getString`, date and
@@ -73,11 +85,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onDestroy() {
+        updateFlow.detach(updateLauncher)
+        settingsFiles.detach(createFile)
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Official SplashScreen API: must run before super.onCreate(); swaps the launch theme
         // (Theme.CMPTemplate.Starting) for postSplashScreenTheme.
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        updateFlow.attach(updateLauncher)
+        settingsFiles.attach(createFile, openFile)
         // Keep the splash up while the settings (theme, onboarding) are read, so the first frame is
         // the right screen in the right theme, not an empty background. Checked before every frame
         // on the main thread, so a plain field is enough. Never hold it for network or other slow work.

@@ -9,6 +9,8 @@ import net.controlfix.cmptemplate.feature.example.ui.ExampleViewModel
 import net.controlfix.cmptemplate.core.datastore.InMemoryUserPreferences
 import net.controlfix.cmptemplate.core.datastore.UserPreferencesRepository
 import net.controlfix.cmptemplate.feature.about.ui.AboutViewModel
+import net.controlfix.cmptemplate.feature.about.ui.BackupViewModel
+import net.controlfix.cmptemplate.feature.update.ui.UpdateViewModel
 import net.controlfix.cmptemplate.feature.ads.ui.AdsViewModel
 import net.controlfix.cmptemplate.core.model.AppInfo
 import net.controlfix.cmptemplate.feature.about.report.Diagnostics
@@ -71,6 +73,9 @@ class KoinModulesTest {
             assertNotNull(app.koin.get<AppViewModel>())
             assertNotNull(app.koin.get<GateViewModel>())
             assertNotNull(app.koin.get<AdsViewModel>())
+            assertNotNull(app.koin.get<UsageStatsViewModel>())
+            assertNotNull(app.koin.get<UpdateViewModel>())
+            assertNotNull(app.koin.get<BackupViewModel>())
             assertNotNull(app.koin.get<AboutViewModel>())
             assertNotNull(app.koin.get<ReportSender>())
             assertNotNull(app.koin.get<FeedbackViewModel>())

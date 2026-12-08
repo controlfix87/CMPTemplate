@@ -51,7 +51,8 @@ shipped. What they learned is applied here; keep it when you replace the sample.
 
 ## Not applied (product decisions)
 
-- **"Remove ads" purchase:** add per product with server verification (`server-entitlement`).
+- **Rewarded ad breaks (Lockie's wheel):** add per product (`ads-free`).
+- **Lock-specific Lockie pieces** (shortcuts, quick tiles, secure window, locking): not for a general template.
 - **Crash SDK (GameController: Firebase Crashlytics, no Analytics):** the template's own crash
   recorder covers reports; add Crashlytics per product with sessions and ad-id collection off.
 - **Play Integrity on uploads:** only for apps that upload user content (GameController share codes).

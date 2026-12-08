@@ -37,6 +37,10 @@ python3 scripts/new_project.py --name MyApp --destination ../MyApp   # package n
 | AdMob | `admob.appId`, `admob.unit.banner` in `~/.gradle/gradle.properties` or `-P`; debug builds use Google's test ids and a release refuses them |
 | iOS update button | `IOS_APP_STORE_ID` (`common/feature/update/.../UpdateRequiredScreen.kt`) |
 | Privacy points | [PRIVACY.md](PRIVACY.md) into the privacy page, in all five languages |
+| Terms | [TERMS.md](TERMS.md) published; `ControlFixLinks.TERMS` |
+| Feature tour | The three pages in `common/feature/onboarding/.../FeatureTour.kt`: the product's own features |
+| Remove ads, Play-only check | Play Console products, `play.licenceKey`, `signing.certs`, the worker's app entry: [security/HARDENING.md](security/HARDENING.md) |
+| Usage statistics (optional) | `androidApp/google-services.json` (package and `.debug`); without it there is no analytics |
 | Signing | `~/.gradle/gradle.properties` on the build machine: `controlfix.signing.<app>=<assets repo>/…/keystore.properties` (default ControlFix key; never copy the password into the repo) |
 | Targets | Drop iOS (and/or desktop) when the core feature cannot exist there (GameController, LockdownControl): remove the target from the conventions and the host module, say why in the README |
 
@@ -91,7 +95,8 @@ out in the store.
 ## 5. Before the first release
 
 - Real icon, about line, privacy page; signing property set; `:androidApp:assembleRelease` (R8)
-  passes (`-Padmob.allowTestAds=true` only for a build that is never published) and the app starts from the
+  passes (`-Padmob.allowTestAds=true -Pallow.unpinned=true` only for a build that is never published; it also needs
+  `-Pallow.sideload=true` to start outside Google Play) and the app starts from the
   release build. Check [security/HARDENING.md](security/HARDENING.md).
 - A real report from a debug build lands in `~/data/tickets/<package>.debug/` and the ticket
   e-mail arrives (reports service, AgentsHub `tools/reports`).

@@ -17,7 +17,20 @@ import net.controlfix.cmptemplate.app.appModules
 import net.controlfix.cmptemplate.app.openGateFakes
 import net.controlfix.cmptemplate.core.model.BannerStats
 import net.controlfix.cmptemplate.core.model.PromoBanner
+import net.controlfix.cmptemplate.core.designsystem.components.AppSlots
+import net.controlfix.cmptemplate.core.designsystem.components.LocalAppSlots
+import net.controlfix.cmptemplate.core.model.AdFreeState
+import net.controlfix.cmptemplate.core.model.UpdateState
+import net.controlfix.cmptemplate.feature.ads.ui.AdsSettings
+import net.controlfix.cmptemplate.feature.ads.ui.AdsState
 import net.controlfix.cmptemplate.feature.ads.ui.AgeScreen
+import net.controlfix.cmptemplate.feature.ads.ui.RemoveAdsContent
+import net.controlfix.cmptemplate.feature.ads.ui.SupporterCelebrationContent
+import net.controlfix.cmptemplate.feature.onboarding.ui.FeatureTour // [onboarding]
+import net.controlfix.cmptemplate.feature.update.ui.NotGenuineScreen
+import net.controlfix.cmptemplate.feature.update.ui.UpdateBanner
+import net.controlfix.cmptemplate.feature.update.ui.UpdateCard
+import net.controlfix.cmptemplate.feature.update.ui.UpdateUiState
 import net.controlfix.cmptemplate.feature.ads.ui.OwnBanner
 import net.controlfix.cmptemplate.feature.update.ui.UpdateRequiredScreen
 import net.controlfix.cmptemplate.core.designsystem.CMPTemplateTheme
@@ -37,6 +50,7 @@ import net.controlfix.cmptemplate.core.designsystem.components.FoldingState
 import net.controlfix.cmptemplate.core.designsystem.components.LocalFoldingState
 import net.controlfix.cmptemplate.feature.about.ui.AboutScreen
 import net.controlfix.cmptemplate.feature.about.ui.AboutSheetContent
+import net.controlfix.cmptemplate.feature.about.ui.BackupState
 import net.controlfix.cmptemplate.core.model.AboutInfo
 import net.controlfix.cmptemplate.feature.about.ui.FeedbackDialog
 import net.controlfix.cmptemplate.feature.about.ui.FeedbackState
@@ -269,6 +283,53 @@ class ScreenshotTest {
     @Test fun aboutFont200() = shot("about_font200", content = large { AboutContent() })
     // endregion font scale
 
+    // region remove ads, updates, Play-only gate, tour, backup
+    private val adFree = AdFreeState(
+        supported = true,
+        prices = mapOf("donate_1" to "$0.99", "donate_2" to "$1.99", "donate_3" to "$2.99", "donate_5" to "$4.99"),
+        installId = "00000000-0000-0000-0000-000000000000",
+    )
+
+    /** Settings with every feature card the app adds to it. */
+    @Composable
+    private fun SettingsWithFeatures() {
+        val slots = AppSlots(
+            settingsUpdates = { UpdateCard(UpdateUiState(supported = true, update = UpdateState.Available), {}, {}, {}, {}, {}) },
+            settingsAds = { AdsSettings(AdsState(adFree = adFree), onLevel = {}, onRemoveAds = {}) },
+        )
+        CompositionLocalProvider(LocalAppSlots provides slots) { AboutContent(backup = BackupState(supported = true)) }
+    }
+
+    // Tall enough to show the cards below the language and theme choices.
+    @Test @Config(qualifiers = "w411dp-h1900dp-xhdpi") fun settingsFeatures() = shot("settings_features_dark") { SettingsWithFeatures() }
+
+    @Test @Config(qualifiers = "w411dp-h1900dp-xhdpi") fun settingsFeaturesHebrew() = shot("settings_features_he_light", dark = false) {
+        AppLocaleProvider(AppLocale.Hebrew) { SettingsWithFeatures() }
+    }
+
+    @Test fun removeAds() = shot("remove_ads_light", dark = false) { RemoveAdsContent(adFree, onBuy = {}, onRetry = {}, onClose = {}) }
+
+    @Test fun removeAdsHebrew() = shot("remove_ads_he_dark") {
+        AppLocaleProvider(AppLocale.Hebrew) { RemoveAdsContent(adFree, onBuy = {}, onRetry = {}, onClose = {}) }
+    }
+
+    @Test fun supporterCelebration() = shot("supporter_dark") { SupporterCelebrationContent(onDismiss = {}) }
+
+    @Test fun updateBanner() = shot("update_banner_light", dark = false) {
+        UpdateBanner(UpdateUiState(supported = true, update = UpdateState.Downloaded), onUpdate = {}, onRestart = {})
+    }
+
+    @Test fun notGenuine() = shot("not_genuine_dark") { NotGenuineScreen(onGetGenuine = {}) }
+
+    @Test fun notGenuineHebrew() = shot("not_genuine_he_light", dark = false) {
+        AppLocaleProvider(AppLocale.Hebrew) { NotGenuineScreen(onGetGenuine = {}) }
+    }
+
+    @Test fun featureTour() = shot("tour_dark") { FeatureTour(onDone = {}) } // [onboarding]
+
+    @Test fun featureTourHebrew() = shot("tour_he_light", dark = false) { AppLocaleProvider(AppLocale.Hebrew) { FeatureTour(onDone = {}) } } // [onboarding]
+    // endregion
+
     private fun remoteAbout(english: Boolean) = if (english) {
         AboutInfo(tagline = "Tech • Mobile • Web • Server", body = "Locks distracting apps until you are done. Changed on the server, no update needed.", madeBy = "Made by", websiteLabel = "Our website", emailLabel = "Write to us")
     } else {
@@ -276,8 +337,9 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun AboutContent(category: SettingsCategory = SettingsCategory.Language) = AboutScreen(
+    private fun AboutContent(category: SettingsCategory = SettingsCategory.Language, backup: BackupState = BackupState()) = AboutScreen(
         category = category,
+        backup = backup,
         app = app, locale = AppLocale.English, theme = ThemeMode.SYSTEM, feedback = FeedbackState(),
         onLocale = {}, onTheme = {}, onFeedback = {}, onBack = {},
         onRunSetupAgain = {}, // [onboarding]

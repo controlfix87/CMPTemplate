@@ -7,14 +7,23 @@ import net.controlfix.cmptemplate.core.model.AgeAnswer
 import net.controlfix.cmptemplate.core.model.BannerStats
 import net.controlfix.cmptemplate.core.model.PromoBanner
 import net.controlfix.cmptemplate.core.model.VersionGate
+import net.controlfix.cmptemplate.feature.ads.domain.AdFreeRepository
 import net.controlfix.cmptemplate.feature.ads.domain.AdPlacements
 import net.controlfix.cmptemplate.feature.ads.domain.AgeRepository
 import net.controlfix.cmptemplate.feature.ads.domain.BannerRepository
+import net.controlfix.cmptemplate.feature.ads.domain.NoPurchases
+import net.controlfix.cmptemplate.feature.update.domain.AppUpdater
+import net.controlfix.cmptemplate.feature.update.domain.InstallCheck
+import net.controlfix.cmptemplate.feature.update.domain.NoUpdater
+import net.controlfix.cmptemplate.feature.update.domain.TrustedInstall
 import net.controlfix.cmptemplate.feature.update.domain.MinVersionRepository
 import org.koin.dsl.module
 
-/** The app already past its gates, with no server: version allowed, an adult, no ads. */
+/** The app already past its gates, with no server or store: version allowed, an adult, no ads, nothing from Play. */
 val openGateFakes = module {
+    single<AdFreeRepository> { NoPurchases }
+    single<AppUpdater> { NoUpdater }
+    single<InstallCheck> { TrustedInstall }
     single<MinVersionRepository> {
         object : MinVersionRepository {
             override val gate = MutableStateFlow<VersionGate?>(VersionGate.Allowed)
