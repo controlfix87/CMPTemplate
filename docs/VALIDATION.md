@@ -151,6 +151,9 @@ a Gradle build of a generated project (CI defines it), and a live report to repo
   :desktopApp:recordRoborazziDesktop :common:sharedApp:linkDebugFrameworkIosSimulatorArm64
   compileTestKotlinIosSimulatorArm64 -Padmob.allowTestAds=true -Pallow.unpinned=true` — **BUILD SUCCESSFUL**,
   334 tests, 0 failed, no lint errors. Screenshots reviewed (phone, Fold, tablet; light, dark, Hebrew).
+- After 10d09bd: tests marked for `--without-onboarding` and the statistics "off" fix, checked by one more Mac run
+  (`:androidApp:testDebugUnitTest :androidApp:assembleDebug :androidApp:assembleRelease`) before the merge to main.
+- A project generated with `--without-onboarding` compiles, unit and device tests included (Linux).
 - `python3 scripts/check_project.py` and the 20 script tests pass on Linux.
 - Device: Android 9 emulator (`mac-phone-small`), `am instrument` — **OK (3 tests)**; a normal first launch walked
   through age question, feature tour, setup, home, Settings and the ads-off dialog without a crash.

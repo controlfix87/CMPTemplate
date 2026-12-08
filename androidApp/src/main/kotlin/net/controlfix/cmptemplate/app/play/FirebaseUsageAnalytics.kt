@@ -18,12 +18,10 @@ class FirebaseUsageAnalytics(
 ) : Analytics {
     private val app = context.applicationContext
     override val available: Boolean = app.resources.getIdentifier("google_app_id", "string", app.packageName) != 0
-    private var enabled = false
 
     override fun setEnabled(enabled: Boolean) {
-        // Never touched at all until the first time statistics are switched on.
-        if (!available || (!enabled && !this.enabled)) return
-        this.enabled = enabled
+        if (!available) return
+        // "Off" is passed on too, every time: Firebase remembers "on" across launches.
         worker.execute {
             runCatching {
                 if (FirebaseApp.getApps(app).isEmpty() && FirebaseApp.initializeApp(app) == null) return@runCatching
