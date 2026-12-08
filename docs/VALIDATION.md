@@ -142,3 +142,21 @@ a Gradle build of a generated project (CI defines it), and a live report to repo
   screenshot tests) both build.
 - Still not executed: the iOS app on a simulator, API 35/37 device lanes, a live report to
   reports.controlfix.net.
+
+## net.controlfix packages, gates, ads, Play features — 2026-12-08 (up to 10d09bd)
+
+- Mac lane at 10d09bd, one run: `:common:core:model:allTests :common:core:common:allTests testAndroidHostTest
+  desktopTest :androidApp:testDebugUnitTest :androidApp:recordRoborazziDebug :androidApp:lintDebug
+  :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest :androidApp:assembleRelease
+  :desktopApp:recordRoborazziDesktop :common:sharedApp:linkDebugFrameworkIosSimulatorArm64
+  compileTestKotlinIosSimulatorArm64 -Padmob.allowTestAds=true -Pallow.unpinned=true` — **BUILD SUCCESSFUL**,
+  334 tests, 0 failed, no lint errors. Screenshots reviewed (phone, Fold, tablet; light, dark, Hebrew).
+- `python3 scripts/check_project.py` and the 20 script tests pass on Linux.
+- Device: Android 9 emulator (`mac-phone-small`), `am instrument` — **OK (3 tests)**; a normal first launch walked
+  through age question, feature tour, setup, home, Settings and the ads-off dialog without a crash.
+- Found and fixed on the way: the device tests hung forever behind the held splash screen (since the splash was
+  added), onboarding icons black on navy, language names broken mid-word, and a `--without-onboarding` project
+  whose screenshot tests named removed classes.
+- Not executed: anything that needs Google Play (a purchase, an update, the Play-only block on a release, Play
+  Integrity), a release APK on a device (it is unsigned and unpinned here), the worker routes live, Firebase with a
+  real config, the iOS app on a simulator, API 35/37 devices.

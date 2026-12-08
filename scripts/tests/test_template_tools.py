@@ -239,6 +239,8 @@ class TemplateToolsTest(unittest.TestCase):
                 self.assertNotIn('feature.onboarding', text, path)
                 self.assertNotIn('[onboarding]', text, path)
                 self.assertNotIn(':common:feature:onboarding', text, path)
+                # Nothing may still name a class of the removed module (tests that would not compile).
+                self.assertNotRegex(text, r'\bOnboarding(Screen|State|Step|ViewModel|Action)\b|\bFeatureTour\(', str(path))
             app = (result / 'common/sharedApp/src/commonMain/kotlin/org/example/notes/app/App.kt').read_text()
             self.assertIn('val start = Home', app)
             self.assertIn('onRunSetupAgain = null,', app)

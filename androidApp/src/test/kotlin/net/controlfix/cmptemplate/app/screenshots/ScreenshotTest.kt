@@ -245,9 +245,11 @@ class ScreenshotTest {
 
     @Test @Config(qualifiers = TABLET) fun aboutTwoPaneTablet() = shot("about_two_pane_tablet") { AboutContent(SettingsCategory.Theme) }
 
+    // region onboarding
     @Test @Config(qualifiers = TABLET) fun onboardingTablet() = shot("onboarding_welcome_tablet") {
         OnboardingScreen(OnboardingState(OnboardingStep.WELCOME, AppLocale.English, ThemeMode.DARK)) {}
     }
+    // endregion onboarding
 
     // A separating vertical hinge (book posture) in the middle of the Fold inner screen (xhdpi: 2px per dp).
     @Test @Config(qualifiers = FOLD_INNER) fun exampleTwoPaneFoldHinge() = shot("example_two_pane_fold_hinge") {
@@ -274,9 +276,11 @@ class ScreenshotTest {
         ExampleScreen(ExampleState(items = items, isLoading = false), onAction = {}, onDetail = {})
     })
 
+    // region onboarding
     @Test fun onboardingFont200() = shot("onboarding_welcome_font200", content = large {
         OnboardingScreen(OnboardingState(OnboardingStep.WELCOME, AppLocale.English, ThemeMode.DARK)) {}
     })
+    // endregion onboarding
 
     @Test @Config(qualifiers = FOLD_INNER) fun exampleTwoPaneFont200() = shot("example_two_pane_fold_font200", content = large {
         ExampleScreen(ExampleState(items = items, isLoading = false, selectedId = "2"), onAction = {}, onDetail = {})
