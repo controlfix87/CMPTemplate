@@ -15,14 +15,15 @@ Full checklist (generate, make it the product, build features, test, release):
 From this template directory:
 
 ```bash
-python3 scripts/new_project.py --name MyNotes --package com.example.mynotes --destination ../MyNotes
+python3 scripts/new_project.py --name MyNotes --destination ../MyNotes   # package net.controlfix.mynotes
 # add --without-onboarding to leave out the first-run setup module
 cd ../MyNotes
 # Set ANDROID_HOME, or create local.properties containing sdk.dir=/your/android/sdk
 ./scripts/verify.sh
 ```
 
-Use a PascalCase project name and lowercase reverse-DNS package. The destination must
+Use a PascalCase project name. The package is `net.controlfix.<name>` unless `--package` says otherwise, and is
+the Android application id and the iOS bundle id exactly. The destination must
 not exist and must be outside the template. The generator renames Kotlin packages,
 application/theme classes, namespaces, plugin IDs, root project, Swift host and display
 name. It copies a fixed set of template files and excludes `.git`, build/cache output,

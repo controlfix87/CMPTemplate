@@ -39,7 +39,7 @@ force all platforms onto a JVM-only JUnit engine.
    go back and check query. This is covered by the device test.
 3. **Saved state:** reconstruct a ViewModel from saved scalar inputs; covered by unit tests.
 4. **Real process death:** on a disposable test device, enter query/detail, press Home,
-   run `adb shell am kill com.cmptemplate.app.debug`, return via Recents, and inspect
+   run `adb shell am kill net.controlfix.cmptemplate.debug`, return via Recents, and inspect
    restored destination/query. Do not use force-stop as an equivalent; force-stop
    changes task/session semantics. Repeat with a new product's form and worker IDs.
 5. **Scroll restoration:** scroll far enough to dispose early rows, enter detail,

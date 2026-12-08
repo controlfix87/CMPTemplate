@@ -14,7 +14,7 @@ kotlin {
 
 compose.resources {
     publicResClass = true
-    packageOfResClass = "com.cmptemplate.core.designsystem.generated.resources"
+    packageOfResClass = "net.controlfix.cmptemplate.core.designsystem.generated.resources"
 }
 
 // Compose Resources matches a `values-<lang>` directory by exact string against

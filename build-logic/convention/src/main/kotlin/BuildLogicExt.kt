@@ -19,7 +19,7 @@ internal val Project.iosEnabled: Boolean
 
 /** Reverse-DNS namespace derived from the module path, keeping `common` as a filesystem boundary rather than a package. */
 internal val Project.moduleNamespace: String
-    get() = "com.cmptemplate." + path
+    get() = "net.controlfix.cmptemplate." + path
         .removePrefix(":common:")
         .removePrefix(":")
         .replace(":", ".")

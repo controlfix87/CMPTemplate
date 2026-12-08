@@ -47,7 +47,7 @@ def strip_desktop(destination):
         if path.exists():
             path.write_text(edit(path.read_text()))
 
-def create(destination, name, package, onboarding=True, desktop=False):
+def create(destination, name, package=None, onboarding=True, desktop=False):
     destination = Path(destination).expanduser().resolve()
     if destination.exists():
         raise ValueError('Destination already exists; choose a new directory')
@@ -55,6 +55,7 @@ def create(destination, name, package, onboarding=True, desktop=False):
         raise ValueError('Destination must be outside the template')
     if not re.fullmatch(r'[A-Z][A-Za-z0-9]*', name):
         raise ValueError('Name must be a PascalCase identifier, for example MyNotes')
+    package = package or f'net.controlfix.{name.lower()}'
     if not re.fullmatch(r'[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+', package) or any(p in RESERVED for p in package.split('.')):
         raise ValueError('Package must be a lowercase reverse-DNS identifier without Kotlin keywords')
     slug = name.lower()
@@ -99,7 +100,7 @@ def create(destination, name, package, onboarding=True, desktop=False):
             if source == target:
                 continue
             # Stage outside the old package so a destination nested inside the old
-            # package (for example com.cmptemplate.notes) is also safe to rename.
+            # package (for example net.controlfix.cmptemplate.notes) is also safe to rename.
             staging = source_root / '.package-rename'
             source.rename(staging)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -123,7 +124,7 @@ def create(destination, name, package, onboarding=True, desktop=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--name', required=True)
-    parser.add_argument('--package', required=True)
+    parser.add_argument('--package', help='default: net.controlfix.<name in lowercase>')
     parser.add_argument('--destination', required=True)
     parser.add_argument('--without-onboarding', action='store_true', help='leave out the optional first-run setup module')
     parser.add_argument('--with-desktop', action='store_true', help='also include the desktop app (default: Android and iOS)')

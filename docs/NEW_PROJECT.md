@@ -7,13 +7,14 @@ the first release. The lessons behind these rules are in [INSIGHTS.md](INSIGHTS.
 
 ```bash
 cd ~/data/develop/kmp/CMPTemplate && git pull --rebase
-python3 scripts/new_project.py --name MyApp --package net.controlfix.myapp --destination ../MyApp
+python3 scripts/new_project.py --name MyApp --destination ../MyApp   # package net.controlfix.myapp
 # add --without-onboarding when the app needs no first-run setup
 ```
 
 - `--name`: PascalCase, becomes the root project, theme (`MyAppTheme`), Application class and app name.
-- `--package`: lowercase reverse DNS; ControlFix apps use `net.controlfix.<app>` (or the product's own).
-  It is also the Android `applicationId`, the reports-service app id and the desktop settings folder.
+- `--package` (optional): lowercase reverse DNS, default `net.controlfix.<name>`; ControlFix apps never start
+  with `com.`. It is exactly the Android `applicationId` and iOS bundle id, and so the app id of the reports
+  service and the config server.
 - The destination must not exist and must be outside the template. Nothing secret or machine-local
   is copied (`local.properties`, keys, build output, `.git`).
 - Then: `git init`, first commit, create the GitHub repo `controlfix87/<Name>` (private unless the

@@ -1,6 +1,6 @@
 name: CMPTemplate
 options:
-  bundleIdPrefix: com.cmptemplate
+  bundleIdPrefix: net.controlfix
   deploymentTarget:
     iOS: '15.0'
 settings:
@@ -23,7 +23,7 @@ targets:
         CFBundleLocalizations: [en, he, ru, fr, es]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.cmptemplate.app
+        PRODUCT_BUNDLE_IDENTIFIER: net.controlfix.cmptemplate
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight

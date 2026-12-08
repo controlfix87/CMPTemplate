@@ -183,8 +183,17 @@ class TemplateToolsTest(unittest.TestCase):
     def test_generator_supports_package_nested_under_template_package(self):
         module = load('new_project')
         with tempfile.TemporaryDirectory() as temp:
-            result = module.create(Path(temp) / 'app', 'NestedNotes', 'com.cmptemplate.notes')
-            self.assertTrue((result / 'androidApp/src/main/kotlin/com/cmptemplate/notes/app/NestedNotesApplication.kt').exists())
+            result = module.create(Path(temp) / 'app', 'NestedNotes', 'net.controlfix.cmptemplate.notes')
+            self.assertTrue((result / 'androidApp/src/main/kotlin/net/controlfix/cmptemplate/notes/app/NestedNotesApplication.kt').exists())
+
+    def test_generator_defaults_to_a_controlfix_package(self):
+        with tempfile.TemporaryDirectory() as temp:
+            result = load('new_project').create(Path(temp) / 'app', 'TestNotes')
+            self.assertTrue((result / 'androidApp/src/main/kotlin/net/controlfix/testnotes/app/TestNotesApplication.kt').exists())
+            self.assertIn('applicationId = "net.controlfix.testnotes"', (result / 'androidApp/build.gradle.kts').read_text())
+            self.assertIn('PRODUCT_BUNDLE_IDENTIFIER: net.controlfix.testnotes\n', (result / 'iosApp/project.yml').read_text())
+            self.assertEqual([], [p for p in result.rglob('cmptemplate')])
+            self.assertEqual([], load('check_project').check(result))
 
     def test_generator_copies_the_shared_modules_under_common(self):
         # Regression: the allowlist once named core/feature/sharedApp at the root, so generated

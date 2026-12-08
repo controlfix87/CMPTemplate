@@ -20,11 +20,12 @@ android {
         // APK, or a Play install would only carry the device's language and fall back to English.
         language { enableSplit = false }
     }
-    namespace = "com.cmptemplate.app"
+    namespace = "net.controlfix.cmptemplate.app"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.cmptemplate.app"
+        // The app id is the product's package, exactly: net.controlfix.<app> (Play, config server, reports).
+        applicationId = "net.controlfix.cmptemplate"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
