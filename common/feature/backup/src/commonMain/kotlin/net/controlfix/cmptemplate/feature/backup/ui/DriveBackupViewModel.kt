@@ -34,8 +34,7 @@ sealed interface BackupDialog {
 enum class BackupSuccess { BACKED_UP, RESTORED, PASSWORD_CHANGED, BIOMETRIC_ON }
 
 data class DriveBackupUiState(
-    val status: DriveBackupStatus = DriveBackupStatus(setUp = false, biometric = false, lastBackupMs = null),
-    val connected: Boolean = false,
+    val status: DriveBackupStatus = DriveBackupStatus(connected = false, setUp = false, biometric = false, lastBackupMs = null),
     val busy: Boolean = false,
     val backups: List<RemoteBackup> = emptyList(),
     val biometricAvailable: Boolean = false,
@@ -58,12 +57,7 @@ class DriveBackupViewModel(private val repo: DriveBackupRepository) : ViewModel(
 
     fun connect() = run {
         val r = repo.connect()
-        if (r == BackupOutcome.DONE) {
-            _state.update { it.copy(connected = true) }
-            refreshInner()
-        } else {
-            r
-        }
+        if (r == BackupOutcome.DONE) refreshInner() else r
     }
 
     fun refresh() = run { refreshInner() }
@@ -119,7 +113,7 @@ class DriveBackupViewModel(private val repo: DriveBackupRepository) : ViewModel(
 
     fun confirmDisconnect() = run {
         repo.disconnect()
-        _state.update { it.copy(connected = false, backups = emptyList()) }
+        _state.update { it.copy(backups = emptyList()) }
         null
     }
 
@@ -144,7 +138,7 @@ class DriveBackupViewModel(private val repo: DriveBackupRepository) : ViewModel(
 
     private suspend fun refreshInner(): BackupOutcome? {
         val list = repo.list()
-        if (list.outcome == BackupOutcome.DONE) _state.update { it.copy(backups = list.items, connected = true) }
+        if (list.outcome == BackupOutcome.DONE) _state.update { it.copy(backups = list.items) }
         return list.outcome
     }
 

@@ -4,7 +4,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.delete
-import io.ktor.client.request.forms.submitForm
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -21,7 +20,6 @@ import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.http.contentLength
 import io.ktor.http.contentType
-import io.ktor.http.parameters
 import io.ktor.utils.io.readRemaining
 import kotlinx.io.IOException
 import kotlinx.io.readByteArray
@@ -112,11 +110,6 @@ class DriveAppDataClient(private val http: HttpClient, private val appId: String
         require(id.all { it.isLetterOrDigit() || it == '-' || it == '_' })
         http.delete("drive/v3/files/$id") { bearerAuth(token) }
         Unit
-    }
-
-    /** Ends the app's access to the user's Drive (also on Google's side). Best effort. */
-    suspend fun revoke(token: String) {
-        runCatching { http.submitForm("https://oauth2.googleapis.com/revoke", parameters { append("token", token) }) }
     }
 
     private suspend fun <T> call(block: suspend () -> T): T = try {

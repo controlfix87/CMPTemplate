@@ -2,6 +2,7 @@ package net.controlfix.cmptemplate.feature.backup.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -42,7 +43,7 @@ sealed interface Unlock {
     data class Password(val value: String) : Unlock
 }
 
-data class DriveBackupStatus(val setUp: Boolean, val biometric: Boolean, val lastBackupMs: Long?)
+data class DriveBackupStatus(val connected: Boolean, val setUp: Boolean, val biometric: Boolean, val lastBackupMs: Long?)
 
 data class BackupList(val outcome: BackupOutcome, val items: List<RemoteBackup> = emptyList())
 
@@ -72,7 +73,7 @@ class DriveBackupRepository(
     private val lock = Mutex()
 
     val status: Flow<DriveBackupStatus> = store.data.map {
-        DriveBackupStatus(it[WRAP] != null, it[BIO_BLOB] != null, it[LAST])
+        DriveBackupStatus(it[CONNECTED] == true, it[WRAP] != null, it[BIO_BLOB] != null, it[LAST])
     }
 
     /** Call once at start. A fresh install has no local state: drop a Keychain item left by an earlier install. */
@@ -84,7 +85,10 @@ class DriveBackupRepository(
 
     /** Account picker / consent as needed. */
     suspend fun connect(): BackupOutcome = when (auth.accessToken(interactive = true)) {
-        is AuthResult.Token -> BackupOutcome.DONE
+        is AuthResult.Token -> {
+            store.edit { it[CONNECTED] = true }
+            BackupOutcome.DONE
+        }
         AuthResult.Cancelled -> BackupOutcome.CANCELLED
         AuthResult.NeedsUser, AuthResult.Failed -> BackupOutcome.NOT_CONNECTED
     }
@@ -103,7 +107,7 @@ class DriveBackupRepository(
             val kid = BackupCodec.newKeyId(crypto)
             val wrap = withContext(work) { BackupCodec.wrapKey(crypto, dek, password, appId) }
             vault.disable()
-            store.edit { it.clear(); it[WRAP] = BackupCodec.encodeWrap(wrap); it[KID] = kid }
+            store.edit { it.clear(); it[CONNECTED] = true; it[WRAP] = BackupCodec.encodeWrap(wrap); it[KID] = kid }
             if (useBiometric) enableVault(dek, texts)
             upload(dek, wrap, kid, pruneOtherSets = replaceExisting, keepSameSet = keep)
         } finally {
@@ -157,10 +161,13 @@ class DriveBackupRepository(
                 ?: return BackupOutcome.WRONG_PASSWORD_OR_DAMAGED
             val parts = BackupPayload.parse(plain, payloadSchema) ?: return BackupOutcome.NOT_VALID
             val outcome = apply(parts)
-            if (outcome == BackupOutcome.DONE && unlock is Unlock.Password && local[KID] != header.header.kid) {
-                vault.disable()
+            if (outcome == BackupOutcome.DONE && unlock is Unlock.Password) {
+                // Always take the file's wrap: it carries the newest password (changed on another device), and
+                // keeping an older local wrap would upload the next backup under the old password.
+                val otherSet = local[KID] != header.header.kid
+                if (otherSet) vault.disable()
                 store.edit {
-                    it.remove(BIO_BLOB)
+                    if (otherSet) it.remove(BIO_BLOB)
                     it[WRAP] = BackupCodec.encodeWrap(header.header.wrap)
                     it[KID] = header.header.kid
                 }
@@ -208,10 +215,14 @@ class DriveBackupRepository(
         }
     }
 
-    /** Stop backups on this device: revoke the Drive grant, forget the account. Backups stay on Drive. */
+    /**
+     * Stop backups on this device and forget the account locally. Deliberately NO revoke of the Google grant:
+     * removing the app's access can delete its hidden app data folder, i.e. every backup. Users who want that remove
+     * the access in their Google account (privacy text says how).
+     */
     suspend fun disconnect() = lock.withLock {
-        (auth.accessToken(interactive = false) as? AuthResult.Token)?.let { drive.revoke(it.value) }
         auth.signOut()
+        store.edit { it[CONNECTED] = false }
     }
 
     /** Disconnect and forget the local key state (the user can restore later with the password). */
@@ -233,14 +244,19 @@ class DriveBackupRepository(
             return BackupOutcome.TOO_LARGE
         }
         val file = withContext(work) { BackupCodec.encode(crypto, dek, wrap, kid, appId, payloadSchema, platform, created, payload) }
-        return drive { token ->
+        val uploaded = drive { token ->
             drive.upload(token, file, created, platform, BackupCodec.FORMAT, kid)
             store.edit { it[LAST] = created }
-            // Upload first, delete after: a failed upload never leaves the user with no backup.
+        }.fold({ BackupOutcome.DONE }, { it })
+        if (uploaded != BackupOutcome.DONE) return uploaded
+        // Upload first, delete after, outside the retried block: a failed clean-up never fails (or repeats) the
+        // backup, and a failed upload never deletes anything.
+        drive { token ->
             val all = drive.list(token)
             val stale = all.filter { it.kid == kid }.drop(keepSameSet) + if (pruneOtherSets) all.filter { it.kid != kid } else emptyList()
             stale.forEach { runCatching { drive.delete(token, it.id) } }
-        }.fold({ BackupOutcome.DONE }, { it })
+        }
+        return BackupOutcome.DONE
     }
 
     private suspend fun enableVault(dek: ByteArray, texts: PromptTexts): BackupOutcome =
@@ -342,5 +358,6 @@ class DriveBackupRepository(
         val KID = stringPreferencesKey("key_id")
         val BIO_BLOB = stringPreferencesKey("bio_blob")
         val LAST = longPreferencesKey("last_backup_ms")
+        val CONNECTED = booleanPreferencesKey("connected")
     }
 }

@@ -53,7 +53,7 @@ fun DriveBackupSection(state: DriveBackupUiState, vm: DriveBackupViewModel, modi
         if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth().testTag("drive_backup_busy"))
 
         when {
-            !state.connected -> Button(onClick = vm::connect, enabled = !state.busy, modifier = Modifier.testTag("drive_backup_connect")) {
+            !state.status.connected -> Button(onClick = vm::connect, enabled = !state.busy, modifier = Modifier.testTag("drive_backup_connect")) {
                 Text(stringResource(Res.string.drive_backup_connect))
             }
             !state.status.setUp -> {
