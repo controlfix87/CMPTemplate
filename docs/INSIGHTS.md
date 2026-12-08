@@ -25,6 +25,8 @@ shipped. What they learned is applied here; keep it when you replace the sample.
 | Readable width on wide screens (cards `widthIn(max = 720.dp)`), large 48dp back buttons, `safeDrawing` insets. | GameController (Fold) | `ContentMaxWidth`, `ScreenHeader` |
 | A test tag on every control the tests or a future automation touch. | both | screens in `feature:about`, `feature:onboarding` |
 | Release signing from a `keystore.properties` in the private assets repo, located by a Gradle property on the build machine; never in the repo. | GameController | `androidApp/build.gradle.kts` |
+| Ads need the blocking age screen first, one choke point before any ad SDK call, and a release that refuses test ids. | LockdownControl, TokenControl, Lockie | `feature:ads`, `AdsController`, `androidApp/build.gradle.kts` |
+| A forced update is a server setting per app; every doubt lets the user in. | Lockie | `feature:update` |
 | AGP 9: do not apply `org.jetbrains.kotlin.android` to the app; set `buildConfig = true` explicitly. | both | `androidApp/build.gradle.kts` (already) |
 
 ## Architecture rules (best practice, enforced by structure)
@@ -49,8 +51,7 @@ shipped. What they learned is applied here; keep it when you replace the sample.
 
 ## Not applied (product decisions)
 
-- **Ads and consent (LockdownControl: AdMob banner + UMP):** add per product, never on a lock or
-  security screen, and fail the release build while test ids are set.
+- **"Remove ads" purchase:** add per product with server verification (`server-entitlement`).
 - **Crash SDK (GameController: Firebase Crashlytics, no Analytics):** the template's own crash
   recorder covers reports; add Crashlytics per product with sessions and ad-id collection off.
 - **Play Integrity on uploads:** only for apps that upload user content (GameController share codes).

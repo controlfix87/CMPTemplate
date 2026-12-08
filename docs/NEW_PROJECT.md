@@ -33,11 +33,21 @@ python3 scripts/new_project.py --name MyApp --destination ../MyApp   # package n
 | Onboarding product step | `OnboardingStep.APP` + `AppStep()`; only what the app cannot work without (permission, account, first choice) |
 | Desktop identity | `desktopApp`: `AppInfo` id = the Android package, window title, `packageName`/`packageVersion` |
 | iOS identity | `iosApp/project.yml` bundle id = the Android package; display name |
+| Ad places | `core:model` `BannerLocations`: one per screen that shows an ad (never the main, lock or sign-in screen); call `AdPlace(key)` there; `ONE_PER_SCREEN` = what a minor sees |
+| AdMob | `admob.appId`, `admob.unit.banner` in `~/.gradle/gradle.properties` or `-P`; debug builds use Google's test ids and a release refuses them |
+| iOS update button | `IOS_APP_STORE_ID` (`common/feature/update/.../UpdateRequiredScreen.kt`) |
+| Privacy points | [PRIVACY.md](PRIVACY.md) into the privacy page, in all five languages |
 | Signing | `~/.gradle/gradle.properties` on the build machine: `controlfix.signing.<app>=<assets repo>/…/keystore.properties` (default ControlFix key; never copy the password into the repo) |
 | Targets | Drop iOS (and/or desktop) when the core feature cannot exist there (GameController, LockdownControl): remove the target from the conventions and the host module, say why in the README |
 
 Keep: the ControlFix palette and Exo 2, the language stack (en/he/ru/fr/es, never the device
 language), Settings with the feedback menu (Suggest an idea / Report a bug) and the About sheet with support e-mail, the reports service app id = package.
+
+### Config server (owner, admin UI)
+
+Create the app with id = the package (`net.controlfix.<app>`). Then approve its ad places after the first start,
+assign banners, tick where AdMob may fill a place, and set a minimum version only once that version is fully rolled
+out in the store.
 
 ## 3. Build features the template's way
 
@@ -81,7 +91,8 @@ language), Settings with the feedback menu (Suggest an idea / Report a bug) and 
 ## 5. Before the first release
 
 - Real icon, about line, privacy page; signing property set; `:androidApp:assembleRelease` (R8)
-  passes and the app starts from the release build.
+  passes (`-Padmob.allowTestAds=true` only for a build that is never published) and the app starts from the
+  release build. Check [security/HARDENING.md](security/HARDENING.md).
 - A real report from a debug build lands in `~/data/tickets/<package>.debug/` and the ticket
   e-mail arrives (reports service, AgentsHub `tools/reports`).
 - iOS (if kept): simulator run on the Mac; desktop: `:desktopApp:packageDistributionForCurrentOS`.

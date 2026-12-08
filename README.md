@@ -29,7 +29,8 @@ application/theme classes, namespaces, plugin IDs, root project, Swift host and 
 name. It copies a fixed set of template files and excludes `.git`, build/cache output,
 local settings and signing files. It never creates a remote repository or publishes.
 
-The demo runs without a server, API key, database, signing secret, or internet request.
+The demo needs no API key, database or signing secret, and works offline (the config server is asked when there is a
+network).
 Gradle's first build still needs network access to download its toolchain dependencies.
 Replace the sample when creating your first real feature; keep its restoration/testing patterns.
 
@@ -58,6 +59,8 @@ no database plugin or schema is imposed on a new app before it needs persistence
 | `common:core:network` | HTTPS Ktor client, timeouts, redacted optional logging, OkHttp/Darwin engines |
 | `common:feature:example` | Repository seam, offline demo, tested HTTP adapter, MVI list/search and detail entries |
 | `common:feature:about` | Settings with the feedback menu and About sheet, two-state feedback popup, `HttpReportSender`, `Redactor`, e-mail fallback, crash recorder + diagnostics per platform |
+| `common:feature:update` | Blocking "Update required" screen below the owner's minimum version (config server) |
+| `common:feature:ads` | Age screen, ad places, the owner's banners with anonymous view/tap counts; `AdNetwork` seam (AdMob in `androidApp`) |
 | `common:feature:onboarding` | **Optional** first-run setup: language + theme, a product step, done |
 | `common:sharedApp` | Shared navigation, serializable keys and production Koin module list; iOS framework |
 | `androidApp` | Android Application/Activity, edge-to-edge, release signing, Robolectric screenshots, device tests |
@@ -115,6 +118,22 @@ built-in ControlFix logo as placeholder and on error. Code: `core:model` `AboutI
 `RemoteConfigClient` (the one client for that server: banners and min-version reuse it), `core:datastore`
 `RemoteConfigCache`, `feature:about` `domain/AboutRepository.kt`, `data/RemoteAboutRepository.kt`, `ui/AboutSheet.kt`. The app id must exist on
 the server only for a per-app override; every app gets "All apps".
+
+## Minimum version, age screen and ads
+
+Start order: splash, minimum version, age screen, onboarding, app.
+
+- **Minimum version:** the owner sets it per app in the ControlFix RemoteConfig admin UI. Older versions see only
+  "Update required". Offline, errors and unknown apps are let in; a cached block stays.
+- **Age screen:** one question, "are you 18 or older?", asked once. No ad SDK call before the answer; minors get
+  child-safe ads in one place per screen.
+- **Ad places** (`BannerLocations`): `settings.top`, `settings.bottom`, `detail.bottom`, `about`. A place shows the
+  owner's banner, else AdMob only where the server lists it, else nothing. AdMob is Android only; iOS and desktop
+  show the owner's banners.
+- Not included: "Remove ads" purchase, Play in-app updates, extra places for wide windows (hub skills
+  `server-entitlement`, `in-app-update`, `remote-banners`).
+
+Release hardening: [docs/security/HARDENING.md](docs/security/HARDENING.md).
 
 ## Onboarding (optional)
 
@@ -179,7 +198,7 @@ because Android reports Hebrew as `iw` up to API 33 and as `he` from 34.
 
 ```bash
 ./scripts/verify.sh
-./gradlew :androidApp:assembleRelease
+./gradlew :androidApp:assembleRelease -Padmob.allowTestAds=true   # real ids for a published build
 # A connected test device/emulator is required:
 ./gradlew :androidApp:connectedDebugAndroidTest
 ```
