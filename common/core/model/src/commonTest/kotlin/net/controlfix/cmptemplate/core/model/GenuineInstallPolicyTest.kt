@@ -12,7 +12,7 @@ class GenuineInstallPolicyTest {
     @Test fun `a build that is not enforced always passes`() =
         assertEquals(GenuineVerdict.GENUINE, decide(release = false, play = false, matches = false, refused = true))
 
-    @Test fun `a sideload, a re-signed copy and a server refusal are blocked`() {
+    @Test fun `a sideload - a re-signed copy and a server refusal are blocked`() {
         assertEquals(GenuineVerdict.NOT_GENUINE, decide(play = false))
         assertEquals(GenuineVerdict.NOT_GENUINE, decide(matches = false))
         assertEquals(GenuineVerdict.NOT_GENUINE, decide(refused = true))

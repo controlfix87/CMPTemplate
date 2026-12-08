@@ -10,7 +10,7 @@ class RedactorTest {
         assertFalse(secret in out, "'$secret' survived in: $out")
     }
 
-    @Test fun `removes bearer tokens, JWTs and key-value secrets`() {
+    @Test fun `removes bearer tokens - JWTs and key-value secrets`() {
         gone("abc.def-123", "Authorization: Bearer abc.def-123")
         gone("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.c2lnbmF0dXJlLXZhbHVl", "jwt=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.c2lnbmF0dXJlLXZhbHVl")
         gone("hunter2", "{\"password\":\"hunter2\"}")
@@ -19,7 +19,7 @@ class RedactorTest {
         gone("0123456789abcdef0123456789abcdef", "hash 0123456789abcdef0123456789abcdef")
     }
 
-    @Test fun `removes e-mail, IP and MAC addresses`() {
+    @Test fun `removes e-mail - IP and MAC addresses`() {
         gone("someone@example.com", "from someone@example.com")
         gone("192.168.1.20", "connect 192.168.1.20:443")
         gone("aa:bb:cc:dd:ee:ff", "wifi aa:bb:cc:dd:ee:ff")

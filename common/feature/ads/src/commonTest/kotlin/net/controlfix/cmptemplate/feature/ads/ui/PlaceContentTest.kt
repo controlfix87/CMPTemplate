@@ -21,7 +21,7 @@ class PlaceContentTest {
         assertEquals(PlaceContent.None, content("settings.top", AdAudience.NOT_ANSWERED, all))
     }
 
-    @Test fun `no ad by default, AdMob only where the server lists the place and did not remove it`() {
+    @Test fun `no ad by default - AdMob only where the server lists the place and did not remove it`() {
         assertEquals(PlaceContent.None, content("settings.top", AdAudience.ADULT))
         val admob = AdPlacements(admob = setOf("settings.top"))
         assertEquals(PlaceContent.Network, content("settings.top", AdAudience.ADULT, admob))
@@ -43,7 +43,7 @@ class PlaceContentTest {
         assertEquals(PlaceContent.Own(safe), content("settings.bottom", AdAudience.MINOR, AdPlacements(listOf(safe))))
     }
 
-    @Test fun `ad level off, ads removed or not known yet leave every place empty`() {
+    @Test fun `ad level off - ads removed or not known yet leave every place empty`() {
         val placements = AdPlacements(admob = setOf(BannerLocations.SETTINGS_BOTTOM))
         val adult = AdsState(AdAudience.ADULT, placements)
         assertEquals(PlaceContent.Network, placeContent(BannerLocations.SETTINGS_BOTTOM, adult))

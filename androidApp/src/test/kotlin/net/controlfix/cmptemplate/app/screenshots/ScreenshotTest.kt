@@ -1,6 +1,8 @@
 package net.controlfix.cmptemplate.app.screenshots
 
 import android.app.Application
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -307,11 +309,15 @@ class ScreenshotTest {
         AppLocaleProvider(AppLocale.Hebrew) { SettingsWithFeatures() }
     }
 
-    @Test fun removeAds() = shot("remove_ads_light", dark = false) { RemoveAdsContent(adFree, onBuy = {}, onRetry = {}, onClose = {}) }
-
-    @Test fun removeAdsHebrew() = shot("remove_ads_he_dark") {
-        AppLocaleProvider(AppLocale.Hebrew) { RemoveAdsContent(adFree, onBuy = {}, onRetry = {}, onClose = {}) }
+    /** The chooser as it sits in its bottom sheet. */
+    @Composable
+    private fun RemoveAdsInSheet() = Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        RemoveAdsContent(adFree, onBuy = {}, onRetry = {}, onClose = {})
     }
+
+    @Test fun removeAds() = shot("remove_ads_light", dark = false) { RemoveAdsInSheet() }
+
+    @Test fun removeAdsHebrew() = shot("remove_ads_he_dark") { AppLocaleProvider(AppLocale.Hebrew) { RemoveAdsInSheet() } }
 
     @Test fun supporterCelebration() = shot("supporter_dark") { SupporterCelebrationContent(onDismiss = {}) }
 

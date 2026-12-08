@@ -42,7 +42,7 @@ private class FakeDiagnostics(var crash: CrashRecord? = null, val log: String? =
 class HttpReportSenderTest {
     private val json = Json { ignoreUnknownKeys = true }
 
-    @Test fun `posts the contract with the app id header, redacted log, and clears a sent crash`() = runTest {
+    @Test fun `posts the contract with the app id header - redacted log - and clears a sent crash`() = runTest {
         var body = ""
         val client = createHttpClient("https://reports.test/", engine = engine { request ->
             assertEquals("https://reports.test/v1/reports", request.url.toString())
@@ -87,7 +87,7 @@ class HttpReportSenderTest {
         assertFalse(diagnostics.cleared)
     }
 
-    @Test fun `maps rate limit, rejection, server and network failures`() = runTest {
+    @Test fun `maps rate limit - rejection - server and network failures`() = runTest {
         for ((status, expected) in listOf(
             HttpStatusCode.TooManyRequests to ReportResult.RateLimited,
             HttpStatusCode.BadRequest to ReportResult.Rejected,

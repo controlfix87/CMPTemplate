@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import net.controlfix.cmptemplate.core.designsystem.components.SectionCard
 import net.controlfix.cmptemplate.core.designsystem.components.AppMark
 import net.controlfix.cmptemplate.core.designsystem.components.brandOutlinedButtonColors
 import net.controlfix.cmptemplate.core.designsystem.generated.resources.Res
@@ -95,7 +96,7 @@ fun AdsSettings(state: AdsState, onLevel: (AdLevel) -> Unit, onRemoveAds: () -> 
     val payments = state.adFree.supported && AgeGate.removeAdsOffered(state.audience)
     val supporter = state.adFree.supporter
     var offPopup by rememberSaveable { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth().testTag("settings_ads"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    SectionCard(modifier.testTag("settings_ads")) {
         Text(stringResource(Res.string.ads_section), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         // A Supporter's ads are off for good: there is nothing left to choose.
         if (!supporter) {

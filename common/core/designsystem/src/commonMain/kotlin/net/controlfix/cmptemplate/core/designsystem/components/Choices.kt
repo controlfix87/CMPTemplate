@@ -1,5 +1,6 @@
 package net.controlfix.cmptemplate.core.designsystem.components
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -40,7 +41,8 @@ fun LanguageChoices(current: AppLocale, onSelect: (AppLocale) -> Unit, modifier:
                     selected = locale == current,
                     label = locale.displayName,
                     onClick = { if (locale != current) onSelect(locale) },
-                    modifier = Modifier.weight(1f).testTag("language_${locale.code}"),
+                    // Wide enough for the longest name: five languages take two rows on a phone.
+                    modifier = Modifier.weight(1f).widthIn(min = 92.dp).testTag("language_${locale.code}"),
                 ) { Text(locale.flag, fontSize = 26.sp, modifier = Modifier.clearAndSetSemantics {}) }
             }
         }

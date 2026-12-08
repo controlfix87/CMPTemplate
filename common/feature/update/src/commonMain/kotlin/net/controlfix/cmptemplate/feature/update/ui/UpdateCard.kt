@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import net.controlfix.cmptemplate.core.designsystem.components.SectionCard
 import net.controlfix.cmptemplate.core.designsystem.components.ContentMaxWidth
 import net.controlfix.cmptemplate.core.designsystem.components.ToggleRow
 import net.controlfix.cmptemplate.core.designsystem.components.brandOutlinedButtonColors
@@ -57,7 +58,7 @@ fun UpdateCard(
 ) {
     if (!state.supported) return
     val update = state.update
-    Column(modifier.fillMaxWidth().testTag("update_card"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    SectionCard(modifier.testTag("update_card")) {
         Text(stringResource(Res.string.update_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         ToggleRow(stringResource(Res.string.update_auto), stringResource(Res.string.update_auto_body), state.autoCheck, onAutoCheck, "update_auto")
         val status = when (update) {

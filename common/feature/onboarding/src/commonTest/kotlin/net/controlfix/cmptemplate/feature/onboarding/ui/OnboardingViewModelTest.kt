@@ -49,7 +49,7 @@ class OnboardingViewModelTest {
         return vm
     }
 
-    @Test fun `the feature tour shows once, also after recreation`() = runTest {
+    @Test fun `the feature tour shows once - also after recreation`() = runTest {
         val saved = SavedStateHandle()
         val vm = model(saved = saved)
         assertTrue(vm.state.value.tour)
@@ -69,7 +69,7 @@ class OnboardingViewModelTest {
         assertEquals(OnboardingStep.APP, vm.state.value.step)
     }
 
-    @Test fun `the progress bar jumps back only, never forward`() = runTest {
+    @Test fun `the progress bar jumps back only - never forward`() = runTest {
         val vm = model()
         vm.onAction(OnboardingAction.GoTo(2))
         assertEquals(OnboardingStep.WELCOME, vm.state.value.step)

@@ -6,7 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AdLevelTest {
-    @Test fun `normal shows every place, few only the bottom ones, off none`() {
+    @Test fun `normal shows every place - few only the bottom ones - off none`() {
         assertTrue(AdVisibility.shows(AdLevel.NORMAL, adFree = false, BannerLocations.SETTINGS_TOP))
         assertFalse(AdVisibility.shows(AdLevel.FEW, adFree = false, BannerLocations.SETTINGS_TOP))
         assertTrue(AdVisibility.shows(AdLevel.FEW, adFree = false, BannerLocations.SETTINGS_BOTTOM))

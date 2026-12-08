@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import net.controlfix.cmptemplate.core.designsystem.components.SectionCard
 import net.controlfix.cmptemplate.core.common.Analytics
 import net.controlfix.cmptemplate.core.datastore.UserPreferencesRepository
 import net.controlfix.cmptemplate.core.designsystem.components.ToggleRow
@@ -52,5 +53,7 @@ class UsageStatsViewModel(
 
 @Composable
 internal fun UsageStatsSwitch(state: UsageStatsState, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    ToggleRow(stringResource(Res.string.stats_title), stringResource(Res.string.stats_body), state.enabled, onChange, "share_stats", modifier)
+    SectionCard(modifier) {
+        ToggleRow(stringResource(Res.string.stats_title), stringResource(Res.string.stats_body), state.enabled, onChange, "share_stats")
+    }
 }

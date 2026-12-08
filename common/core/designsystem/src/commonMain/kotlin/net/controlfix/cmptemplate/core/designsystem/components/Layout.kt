@@ -169,7 +169,8 @@ fun SectionCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.
     Card(
         modifier.fillMaxWidth().widthIn(max = ContentMaxWidth),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        // The text colour is named: some of the palette's containers share a value, and the derived colour is then wrong.
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }

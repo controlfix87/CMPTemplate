@@ -53,7 +53,7 @@ class RemoteAboutRepositoryTest {
     private val cache = RemoteConfigCache.inMemory()
     private val repo = RemoteAboutRepository(server.client, cache, app) { now }
 
-    @Test fun `asks for the app and language, caches the checked answer, shows it`() = runTest {
+    @Test fun `asks for the app and language - caches the checked answer - shows it`() = runTest {
         assertNull(repo.about("he").first())
         repo.refresh("he")
         assertEquals("https://${RemoteConfig.HOST}/v1/about?app=com.example.app&lang=he" to null, server.requests.single())
@@ -63,7 +63,7 @@ class RemoteAboutRepositoryTest {
         assertNull(repo.about("en").first()) // one copy per language
     }
 
-    @Test fun `at most every 30 minutes, then a conditional request, and 304 keeps the copy`() = runTest {
+    @Test fun `at most every 30 minutes - then a conditional request - and 304 keeps the copy`() = runTest {
         repo.refresh("en")
         repo.refresh("en")
         assertEquals(1, server.requests.size)
@@ -78,7 +78,7 @@ class RemoteAboutRepositoryTest {
         assertEquals(3, server.requests.size)
     }
 
-    @Test fun `offline, errors and junk keep the cached copy`() = runTest {
+    @Test fun `offline - errors and junk keep the cached copy`() = runTest {
         repo.refresh("en")
         for ((status, body) in listOf(HttpStatusCode.InternalServerError to BODY, HttpStatusCode.OK to "<html>", HttpStatusCode.OK to """{"banners":[]}""")) {
             server.status = status; server.body = body
@@ -87,7 +87,7 @@ class RemoteAboutRepositoryTest {
         }
     }
 
-    @Test fun `no cache and no server means nothing, so the built-in texts show`() = runTest {
+    @Test fun `no cache and no server means nothing - so the built-in texts show`() = runTest {
         server.status = HttpStatusCode.ServiceUnavailable
         repo.refresh("en")
         assertNull(repo.about("en").first())

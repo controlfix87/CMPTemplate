@@ -67,7 +67,7 @@ class FeedbackViewModelTest {
         })[FeedbackViewModel::class]
     }
 
-    @Test fun `the menu opens the popup in the picked state, and only a bug report reads the crash`() = runTest {
+    @Test fun `the menu opens the popup in the picked state - and only a bug report reads the crash`() = runTest {
         val diagnostics = CrashDiagnostics(1234L)
         val vm = model(diagnostics = diagnostics)
         vm.state.test {
@@ -82,7 +82,7 @@ class FeedbackViewModelTest {
         }
     }
 
-    @Test fun `send closes the popup first, then shows the ticket`() = runTest {
+    @Test fun `send closes the popup first - then shows the ticket`() = runTest {
         val sender = FakeSender()
         val vm = model(sender)
         vm.state.test {
@@ -97,7 +97,7 @@ class FeedbackViewModelTest {
         assertEquals(listOf(ReportDraft(ReportKind.BUG, "T", "M", includeLogs = true)), sender.sent)
     }
 
-    @Test fun `a suggestion never carries logs, and a blank draft is not sent`() = runTest {
+    @Test fun `a suggestion never carries logs - and a blank draft is not sent`() = runTest {
         val sender = FakeSender()
         val vm = model(sender)
         vm.onAction(FeedbackAction.Send(ReportDraft(ReportKind.SUGGESTION, "", "M")))
@@ -113,7 +113,7 @@ class FeedbackViewModelTest {
         }
     }
 
-    @Test fun `service unreachable opens the mail app, and no mail app is a notice`() = runTest {
+    @Test fun `service unreachable opens the mail app - and no mail app is a notice`() = runTest {
         val vm = model(FakeSender(ReportResult.Offline))
         vm.state.test {
             vm.onAction(FeedbackAction.Send(ReportDraft(ReportKind.BUG, "T", "M")))
