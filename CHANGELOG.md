@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- Amharic (am) is the sixth shipped language: full strings, AppLocale, checks, Android filters, iOS list, docs, am screenshot (T1662)
 - Added remove-ads purchase with VIP, ad level, Play-only release block, in-app updates, settings backup, feature tour, opt-in usage statistics and terms page (T1641)
 - Template apps use net.controlfix.<appname> packages and ship the minimum-version block, age screen, ad places with owner banners, remote config and release hardening (T1639)
 - Remote About content: the About sheet's texts, "Made by" logo (light/dark) and links come from the ControlFix RemoteConfig server (`GET /v1/about`, per app and language), cached per language in its own DataStore file, each field falling back to the built-in one; shared `RemoteConfigClient` (core:network) and `RemoteConfigCache` (core:datastore); tests and LTR/RTL screenshots written; unbuilt, not run on a device; server side not deployed yet (T0005)
