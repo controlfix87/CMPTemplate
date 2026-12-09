@@ -27,13 +27,13 @@ DISPATCHERS_IMPORT = re.compile(r'\s*import\s+kotlinx\.coroutines\.Dispatchers$'
 # Dispatchers.setMain/resetMain to control the test dispatcher.
 DISPATCHERS_ALLOWED_FILE = 'DispatcherProvider.kt'
 
-# Every app ships en, he, ru, fr and es; en is the default `values/` directory. A language listed in
+# Every app ships en, he, ru, fr, es and am; en is the default `values/` directory. A language listed in
 # the AppLocale enum with no resource directory does not fail the build on its own -- Compose Resources
 # silently falls back to values/ -- so the pairing is asserted here instead. `iw` is the generated legacy
 # mirror of `he` (see common/core/designsystem/build.gradle.kts); Compose Resources needs it too, because
 # without it Hebrew silently renders English on Android <= 33.
-REQUIRED_LOCALES = ('he', 'iw', 'ru', 'fr', 'es')
-IOS_LOCALIZATIONS = ('en', 'he', 'ru', 'fr', 'es')
+REQUIRED_LOCALES = ('he', 'iw', 'ru', 'fr', 'es', 'am')
+IOS_LOCALIZATIONS = ('en', 'he', 'ru', 'fr', 'es', 'am')
 
 def translatable(directory, errors):
     """name -> placeholders of every translatable string, plurals and string-array in a values dir."""

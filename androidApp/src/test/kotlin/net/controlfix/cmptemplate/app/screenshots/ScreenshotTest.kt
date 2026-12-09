@@ -154,6 +154,13 @@ class ScreenshotTest {
         }
     }
 
+    @Test fun onboardingAmharicLight() = shot("onboarding_welcome_am_light", dark = false) {
+        // Ethiopic script: the brand font has no glyphs, so this proves the system fallback draws them (no boxes).
+        AppLocaleProvider(AppLocale.Amharic) {
+            OnboardingScreen(OnboardingState(OnboardingStep.WELCOME, AppLocale.Amharic, ThemeMode.LIGHT)) {}
+        }
+    }
+
     @Test @Config(qualifiers = FOLD) fun onboardingFold() = shot("onboarding_welcome_fold") {
         OnboardingScreen(OnboardingState(OnboardingStep.WELCOME, AppLocale.English, ThemeMode.DARK)) {}
     }

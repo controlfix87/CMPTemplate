@@ -1,7 +1,7 @@
 # Privacy points of the template's features
 
-Put these in the product's privacy page (`ControlFixLinks.PRIVACY`), in English, Hebrew, Russian, French and
-Spanish, and remove what the product does not use.
+Put these in the product's privacy page (`ControlFixLinks.PRIVACY`), in English, Hebrew, Russian, French,
+Spanish and Amharic, and remove what the product does not use.
 
 - **Supported version:** the app asks the ControlFix config server, with the app's version only, whether that
   version is still supported.

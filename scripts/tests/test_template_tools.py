@@ -188,10 +188,10 @@ class TemplateToolsTest(unittest.TestCase):
                 strings(shared, code)
             wear = 'wearApp/src/main/res'
             strings(wear, '', '<string name="a">%1$s</string><string name="n" translatable="false">App</string>')
-            for code in ('-iw', '-ru', '-fr'):
+            for code in ('-iw', '-ru', '-fr', '-am'):
                 strings(wear, code)
             write(f'{wear}/values-night/colors.xml', '<resources><color name="c">#000000</color></resources>')
-            write('iosApp/project.yml', '        CFBundleLocalizations: [en, he, ru, fr]\n')
+            write('iosApp/project.yml', '        CFBundleLocalizations: [en, he, ru, fr, am]\n')
 
             errors = module.localization(root)
             self.assertEqual(2, len(errors), errors)
@@ -199,7 +199,7 @@ class TemplateToolsTest(unittest.TestCase):
             self.assertIn('missing es', errors[1])
 
             strings(wear, '-es', '<string name="a">x</string>')
-            write('iosApp/project.yml', '        CFBundleLocalizations: [en, he, ru, fr, es]\n')
+            write('iosApp/project.yml', '        CFBundleLocalizations: [en, he, ru, fr, es, am]\n')
             errors = module.localization(root)
             self.assertEqual(1, len(errors), errors)
             self.assertIn('placeholders differ for a', errors[0])

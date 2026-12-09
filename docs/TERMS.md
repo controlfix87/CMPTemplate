@@ -1,6 +1,6 @@
 # Terms of use (draft for the product's page)
 
-Publish at `ControlFixLinks.TERMS`, in English, Hebrew, Russian, French and Spanish, with the product's name, and
+Publish at `ControlFixLinks.TERMS`, in English, Hebrew, Russian, French, Spanish and Amharic, with the product's name, and
 have the owner approve the text. Remove what the product does not use.
 
 - **The app** is provided as it is, without a promise that it is free of errors or always available. As far as the

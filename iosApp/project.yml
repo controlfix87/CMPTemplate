@@ -20,7 +20,7 @@ targets:
         # The languages the app ships (see docs/LOCALIZATION.md). The strings live in Compose
         # Resources, not in .lproj folders, so they are declared here. Not yet run on iOS
         # (docs/LOCALIZATION.md, iOS).
-        CFBundleLocalizations: [en, he, ru, fr, es]
+        CFBundleLocalizations: [en, he, ru, fr, es, am]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: net.controlfix.cmptemplate

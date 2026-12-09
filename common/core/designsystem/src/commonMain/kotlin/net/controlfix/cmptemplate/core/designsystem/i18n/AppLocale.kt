@@ -34,6 +34,7 @@ enum class AppLocale(
     Russian("ru", LayoutDirection.Ltr, "Русский", "🇷🇺"),
     French("fr", LayoutDirection.Ltr, "Français", "🇫🇷"),
     Spanish("es", LayoutDirection.Ltr, "Español", "🇪🇸"),
+    Amharic("am", LayoutDirection.Ltr, "አማርኛ", "🇪🇹"),
     ;
 
     companion object {

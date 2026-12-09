@@ -25,7 +25,7 @@ python3 scripts/new_project.py --name MyApp --destination ../MyApp   # package n
 | What | Where |
 |---|---|
 | App name in every language | `common/core/designsystem/.../composeResources/values*/strings.xml` `app_name` (+ Android `androidApp/src/main/res/values/strings.xml`, `translatable="false"` unless the launcher name is translated) |
-| About line | `about_body` in all five languages |
+| About line | `about_body` in all six languages |
 | Privacy policy link | `ControlFixLinks.PRIVACY` (`common/feature/about/.../Links.kt`); stores require a real page |
 | App mark and launcher icon | Replace `AppMark` (drawn in code) and `androidApp/src/main/res/drawable/ic_launcher_*`; keep the mark inside the launcher safe zone |
 | Splash screen | Official SplashScreen API (`core-splashscreen`): replace the placeholder `androidApp/src/main/res/drawable/ic_splash_icon.xml` (mark inside the centre 192dp of 288dp) and, only if the brand differs, `splash_background`/`splash_icon` in `res/values{,-night}/colors.xml`. No splash Activity, no timed delay |
@@ -36,7 +36,7 @@ python3 scripts/new_project.py --name MyApp --destination ../MyApp   # package n
 | Ad places | `core:model` `BannerLocations`: one per screen that shows an ad (never the main, lock or sign-in screen); call `AdPlace(key)` there; `ONE_PER_SCREEN` = what a minor sees |
 | AdMob | `admob.appId`, `admob.unit.banner` in `~/.gradle/gradle.properties` or `-P`; debug builds use Google's test ids and a release refuses them |
 | iOS update button | `IOS_APP_STORE_ID` (`common/feature/update/.../UpdateRequiredScreen.kt`) |
-| Privacy points | [PRIVACY.md](PRIVACY.md) into the privacy page, in all five languages |
+| Privacy points | [PRIVACY.md](PRIVACY.md) into the privacy page, in all six languages |
 | Terms | [TERMS.md](TERMS.md) published; `ControlFixLinks.TERMS` |
 | Feature tour | The three pages in `common/feature/onboarding/.../FeatureTour.kt`: the product's own features |
 | Remove ads, Play-only check | Play Console products, `play.licenceKey`, `signing.certs`, the worker's app entry: [security/HARDENING.md](security/HARDENING.md) |
@@ -70,7 +70,7 @@ ad, and set a minimum version only once that version is fully rolled out in the 
   Register the module in `appModules` and extend `KoinModulesTest`.
 - **Navigation 3**: `@Serializable` keys, registered in `App.kt`'s `SerializersModule`; push guards
   against duplicate destinations; keep the back stack above `AppLocaleProvider`.
-- **Strings**: only in `core:designsystem` resources, all five languages, same placeholders
+- **Strings**: only in `core:designsystem` resources, all six languages (en, he, ru, fr, es, am), same placeholders
   (checked). Hebrew: edit `values-he` only.
 - **UI**: `ScreenHeader` (48dp back), `SectionCard`, `ContentMaxWidth` for wide screens,
   `safeDrawing` insets, a `testTag` on every control, `brandOutlinedButtonColors()` for outlined

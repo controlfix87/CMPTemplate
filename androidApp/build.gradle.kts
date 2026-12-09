@@ -59,7 +59,7 @@ android {
 
     // Only the app's own languages (Hebrew under both codes): library strings in other languages are never shown.
     androidResources {
-        localeFilters += setOf("en", "he", "iw", "ru", "fr", "es")
+        localeFilters += setOf("en", "he", "iw", "ru", "fr", "es", "am")
     }
 
     // Release key (ControlFix convention): a keystore.properties (storeFile, storePassword, keyAlias,

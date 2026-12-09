@@ -188,7 +188,7 @@ process-death, foldable/freeform, RTL, font-scale and IME checks are in
 
 ## Language
 
-English, Hebrew, Russian, French and Spanish ship by default, listed once in
+English, Hebrew, Russian, French, Spanish and Amharic ship by default, listed once in
 `common/core/designsystem/.../i18n/AppLocale.kt` and backed by one `values-<code>/strings.xml`
 each. The app language is **never** taken from the device language and changes in exactly
 one way: the user picks it through `LocaleManager.setLocale`, from the language cards (`LanguageChoices`)

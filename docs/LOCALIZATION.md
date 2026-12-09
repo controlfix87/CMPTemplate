@@ -1,7 +1,7 @@
 # Language
 
-English, Hebrew, Russian, French and Spanish ship by default, and every app built from this template
-keeps all five: a string is added or changed in all of them in the same change. The app language is never taken from
+English, Hebrew, Russian, French, Spanish and Amharic ship by default, and every app built from this template
+keeps all six: a string is added or changed in all of them in the same change. The app language is never taken from
 the device language, and changes in exactly one way: the user picks it in
 the language cards (`LanguageChoices`) in onboarding and About, or `LanguagePickerDialog`.
 
@@ -83,9 +83,9 @@ IDE import has it before the task first runs.
 ## What the check covers
 
 `scripts/check_project.py` requires every translatable string, in every module that has strings (Compose
-Resources or Android `res/`), to exist in all five languages with the same placeholders. A name that is
+Resources or Android `res/`), to exist in all six languages with the same placeholders. A name that is
 the same everywhere is marked `translatable="false"` (the Android `app_name`; to translate the launcher
-name, remove the mark and add `values-<code>/`). It also requires the five codes in
+name, remove the mark and add `values-<code>/`). It also requires the six codes in
 `CFBundleLocalizations` in `iosApp/project.yml`.
 
 ## Adding a language
@@ -95,6 +95,11 @@ name, remove the mark and add `values-<code>/`). It also requires the five codes
    *full* key set — `scripts/check_project.py` enforces key parity and placeholder parity.
 3. Add the code to `REQUIRED_LOCALES` and `IOS_LOCALIZATIONS` in `scripts/check_project.py`, and to
    `CFBundleLocalizations` in `iosApp/project.yml`.
+4. The code in `localeFilters` (`androidApp/build.gradle.kts`), and a screenshot test in that language.
+
+**Amharic (`am`, T1662):** Ethiopic script, left to right. The brand font (Exo 2) has no Ethiopic glyphs; the
+platform falls back to its own font (Android: Noto Sans Ethiopic; iOS: Kefa), so check the `_am_` screenshots for
+boxes. The strings were written from English without a native speaker: have one check them before a store release.
 
 `AppLocaleTest` asserts the shipped set, the code round-trip, the RTL set, and that
 `LocaleManager` repairs a missing or unrecognised preference to the default *and writes it
@@ -112,7 +117,7 @@ is a Foundation implementation detail. **Treat "strings change on the next launc
 guaranteed behaviour on iOS.** Layout direction flips immediately on every platform,
 because it comes from `AppLocale.direction`.
 
-`iosApp/project.yml` declares the five languages in `CFBundleLocalizations`, because there are no
+`iosApp/project.yml` declares the six languages in `CFBundleLocalizations`, because there are no
 `.lproj` folders to announce them. **Open, to check on a device:** iOS may then offer its own per-app
 language entry in Settings, a second owner of the language next to the in-app picker.
 
