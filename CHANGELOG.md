@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- Age screen shows circles: <14, 14, 15, 16, 17, 18, >18; only under 18 / 18+ is stored. Build and s8 look passed; instrumented test not run. (T1680)
 - Amharic (am) is the sixth shipped language: full strings, AppLocale, checks, Android filters, iOS list, docs, am screenshot (T1662)
 - Added remove-ads purchase with VIP, ad level, Play-only release block, in-app updates, settings backup, feature tour, opt-in usage statistics and terms page (T1641)
 - Template apps use net.controlfix.<appname> packages and ship the minimum-version block, age screen, ad places with owner banners, remote config and release hardening (T1639)

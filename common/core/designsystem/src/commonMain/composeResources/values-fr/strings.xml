@@ -72,9 +72,11 @@
     <string name="update_required_title">Mise à jour requise</string>
     <string name="update_required_body">Cette version (%1$s) n’est plus prise en charge. Pour continuer à utiliser l’application, installez la version %2$s ou une version plus récente.</string>
     <string name="update_required_button">Mettre à jour</string>
-    <string name="age_title">Avez-vous %1$d ans ou plus ?</string>
-    <string name="age_body">Nous le demandons à tout le monde. Inutile d’indiquer votre âge exact. Votre réponse reste sur cet appareil et n’est envoyée nulle part.</string>
-    <string name="age_older">%1$d ans ou plus</string>
+    <string name="age_title">Quel âge avez-vous ?</string>
+    <string name="age_body">Nous le demandons à tout le monde. Votre réponse reste sur cet appareil et n’est envoyée nulle part.</string>
+    <string name="age_under">Moins de\n%1$d</string>
+    <string name="age_over">Plus de\n%1$d</string>
+    <string name="age_older">Plus de %1$d ans</string>
     <string name="age_younger">Moins de %1$d ans</string>
     <string name="age_confirm_title">Confirmer ?</string>
     <string name="age_confirm_body">Votre réponse : %1$s. Elle ne pourra pas être modifiée.</string>

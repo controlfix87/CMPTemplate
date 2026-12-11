@@ -126,7 +126,7 @@ Start order: splash, genuine install, minimum version, age screen, onboarding (f
 
 - **Minimum version:** the owner sets it per app in the ControlFix RemoteConfig admin UI. Older versions see only
   "Update required". Offline, errors and unknown apps are let in; a cached block stays.
-- **Age screen:** one question, "are you 18 or older?", asked once. No ad SDK call before the answer; minors get
+- **Age screen:** "How old are you?" with age circles (under 14, 14 to 18, over 18), asked once; only under 18 or not is kept. No ad SDK call before the answer; minors get
   child-safe ads in one place per screen.
 - **Ad places** (`BannerLocations`): `settings.top`, `settings.bottom`, `detail.bottom`, `about`. A place shows the
   owner's banner, else AdMob; it stays empty only where the owner removed it (the server's `off` list). AdMob is the

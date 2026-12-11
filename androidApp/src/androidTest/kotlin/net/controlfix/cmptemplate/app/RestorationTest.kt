@@ -22,7 +22,7 @@ class RestorationTest {
         fun shown(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
         compose.waitUntil(10_000) { shown("age_screen") || shown("tour") || shown("onboarding_skip") || shown("example_search") }
         if (shown("age_screen")) {
-            compose.onNodeWithTag("age_older").performClick()
+            compose.onNodeWithTag("age_18").performClick()
             compose.onNodeWithTag("age_confirm").performClick()
             compose.waitUntil(10_000) { shown("tour") || shown("onboarding_skip") || shown("example_search") }
         }

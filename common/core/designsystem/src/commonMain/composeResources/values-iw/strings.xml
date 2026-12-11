@@ -79,10 +79,12 @@
     <string name="update_required_title">נדרש עדכון</string>
     <string name="update_required_body">הגרסה הזו (%1$s) כבר לא נתמכת. כדי להמשיך להשתמש באפליקציה צריך לעדכן לגרסה %2$s או חדשה יותר.</string>
     <string name="update_required_button">עדכון</string>
-    <string name="age_title">האם גילך %1$d ומעלה?</string>
-    <string name="age_body">אנחנו שואלים את כל המשתמשים. אין צורך לומר מה הגיל המדויק. התשובה נשמרת רק במכשיר הזה ולא נשלחת לשום מקום.</string>
-    <string name="age_older">%1$d ומעלה</string>
-    <string name="age_younger">מתחת לגיל %1$d</string>
+    <string name="age_title">מה הגיל שלך?</string>
+    <string name="age_body">אנחנו שואלים את כל המשתמשים. התשובה נשמרת רק במכשיר הזה ולא נשלחת לשום מקום.</string>
+    <string name="age_under">קטן\nמ-%1$d</string>
+    <string name="age_over">גדול\nמ-%1$d</string>
+    <string name="age_older">גדול מ-%1$d</string>
+    <string name="age_younger">קטן מ-%1$d</string>
     <string name="age_confirm_title">לאשר?</string>
     <string name="age_confirm_body">התשובה שלך: %1$s. אי אפשר לשנות אותה אחר כך.</string>
     <string name="age_confirm_yes">אישור</string>

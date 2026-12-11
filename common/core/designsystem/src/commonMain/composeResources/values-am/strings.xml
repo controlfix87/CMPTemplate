@@ -75,9 +75,11 @@
     <string name="update_required_title">ማዘመን ያስፈልጋል</string>
     <string name="update_required_body">ይህ ስሪት (%1$s) ከእንግዲህ አይደገፍም። መተግበሪያውን መጠቀም ለመቀጠል ወደ ስሪት %2$s ወይም ከዚያ በላይ ያዘምኑ።</string>
     <string name="update_required_button">አዘምን</string>
-    <string name="age_title">ዕድሜዎ %1$d ወይም ከዚያ በላይ ነው?</string>
-    <string name="age_body">ሁሉንም ሰው እንጠይቃለን። ትክክለኛ ዕድሜዎን መናገር አያስፈልግዎትም። መልስዎ በዚህ መሣሪያ ላይ ይቀራል፤ ወደ የትም አይላክም።</string>
-    <string name="age_older">%1$d ወይም ከዚያ በላይ</string>
+    <string name="age_title">ዕድሜዎ ስንት ነው?</string>
+    <string name="age_body">ሁሉንም ሰው እንጠይቃለን። መልስዎ በዚህ መሣሪያ ላይ ይቀራል፤ ወደ የትም አይላክም።</string>
+    <string name="age_under">ከ%1$d\nበታች</string>
+    <string name="age_over">ከ%1$d\nበላይ</string>
+    <string name="age_older">ከ%1$d በላይ</string>
     <string name="age_younger">ከ%1$d በታች</string>
     <string name="age_confirm_title">ያረጋግጣሉ?</string>
     <string name="age_confirm_body">መልስዎ፦ %1$s። በኋላ ሊቀየር አይችልም።</string>

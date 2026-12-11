@@ -75,9 +75,11 @@
     <string name="update_required_title">Update required</string>
     <string name="update_required_body">This version (%1$s) is no longer supported. To keep using the app, update to version %2$s or newer.</string>
     <string name="update_required_button">Update</string>
-    <string name="age_title">Are you %1$d or older?</string>
-    <string name="age_body">We ask everyone. You do not need to give your exact age. Your answer stays on this device and is not sent anywhere.</string>
-    <string name="age_older">%1$d or older</string>
+    <string name="age_title">How old are you?</string>
+    <string name="age_body">We ask everyone. Your answer stays on this device and is not sent anywhere.</string>
+    <string name="age_under">Under\n%1$d</string>
+    <string name="age_over">Over\n%1$d</string>
+    <string name="age_older">Older than %1$d</string>
     <string name="age_younger">Younger than %1$d</string>
     <string name="age_confirm_title">Confirm?</string>
     <string name="age_confirm_body">Your answer: %1$s. It cannot be changed later.</string>

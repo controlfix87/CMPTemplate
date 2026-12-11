@@ -72,9 +72,11 @@
     <string name="update_required_title">Требуется обновление</string>
     <string name="update_required_body">Эта версия (%1$s) больше не поддерживается. Чтобы продолжить пользоваться приложением, обновите его до версии %2$s или новее.</string>
     <string name="update_required_button">Обновить</string>
-    <string name="age_title">Вам %1$d лет или больше?</string>
-    <string name="age_body">Мы спрашиваем всех. Точный возраст указывать не нужно. Ответ хранится только на этом устройстве и никуда не отправляется.</string>
-    <string name="age_older">%1$d или старше</string>
+    <string name="age_title">Сколько вам лет?</string>
+    <string name="age_body">Мы спрашиваем всех. Ответ хранится только на этом устройстве и никуда не отправляется.</string>
+    <string name="age_under">Младше\n%1$d</string>
+    <string name="age_over">Старше\n%1$d</string>
+    <string name="age_older">Старше %1$d</string>
     <string name="age_younger">Младше %1$d</string>
     <string name="age_confirm_title">Подтвердить?</string>
     <string name="age_confirm_body">Ваш ответ: %1$s. Изменить его потом нельзя.</string>

@@ -5,7 +5,7 @@ Spanish and Amharic, and remove what the product does not use.
 
 - **Supported version:** the app asks the ControlFix config server, with the app's version only, whether that
   version is still supported.
-- **Age question:** the app asks whether you are 18 or older (no birth date, no exact age). The answer stays on this
+- **Age question:** the app asks how old you are (one tap: under 14, each age from 14 to 18, or over 18; no birth date). Only whether you are under 18 or not is kept, never the age you picked. The answer stays on this
   device and is used only to choose the kind of ads. Users under 18 see only non-personalised, child-safe ads,
   served without the advertising ID.
 - **Own banners:** the app asks the ControlFix config server for banners, with the app id, language and version. It
